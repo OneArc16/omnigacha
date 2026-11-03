@@ -21,6 +21,8 @@ type EquippedLightCone = {
   path: string;
   rarity: number;
   level?: number | null;
+  // Catalog cones always carry an array (possibly empty when nothing in the
+  // passive affects outgoing damage); null/undefined means a cone outside the catalog.
   effects?: LightConeEffectInput[] | null;
 };
 
@@ -218,7 +220,7 @@ function baseAtkModifiers(
   });
 }
 
-// Generic estimate for a cone whose passive is not modeled as structured data.
+// Generic estimate for a cone outside the catalog (free-text name or target fallback).
 function pathEstimateModifiers(
   lightCone: Pick<EquippedLightCone, 'path' | 'rarity' | 'level'>,
 ): AnalysisOffenseModifiers {
@@ -244,7 +246,7 @@ export function resolveEquippedLightConeModifiers(input: {
     return baseAtkModifiers(lightCone);
   }
 
-  if (!lightCone.effects?.length) {
+  if (!lightCone.effects) {
     return pathEstimateModifiers(lightCone);
   }
 

@@ -187,16 +187,24 @@ describe('light-cone-effects', () => {
       });
     });
 
-    it('falls back to the path estimate when the cone has no structured effects', () => {
+    it('applies only the base ATK passive for a catalog cone without modeled effects', () => {
+      const modifiers = resolveHuntCone([]);
+
+      expect(modifiers).toEqual({
+        ...EMPTY_ANALYSIS_OFFENSE_MODIFIERS,
+        atkPercent: FIVE_STAR_BASE_ATK,
+      });
+    });
+
+    it('falls back to the path estimate when the cone is not in the catalog', () => {
       const modifiers = resolveEquippedLightConeModifiers({
         characterPath: 'Hunt',
         characterBaseSpeed: 100,
         lightCone: {
-          name: 'Admin Cone',
+          name: 'Free Text Cone',
           path: 'Hunt',
           rarity: 4,
           level: 80,
-          effects: [],
         },
       });
 
