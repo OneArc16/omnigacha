@@ -15,6 +15,7 @@ import { resolveErrorMessage } from '../../../lib/errors';
 import {
   buildCreateCharacterFormValues,
   buildEditCharacterFormValues,
+  buildUserCharacterEditPayload,
   buildUserCharacterPayload,
 } from './user-character-payload';
 
@@ -205,7 +206,11 @@ export function useRoster(
       await apiRequest<UserCharacter>(`/user-characters/${editingEntry.id}`, {
         method: 'PATCH',
         token: accessToken,
-        body: buildUserCharacterPayload(editingForm, editingEntry.character, true),
+        body: buildUserCharacterEditPayload(
+          editingForm,
+          buildEditCharacterFormValues(editingEntry, lightCones),
+          editingEntry.character,
+        ),
       });
 
       await reloadAfterMutation();

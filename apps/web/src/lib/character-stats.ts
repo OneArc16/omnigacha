@@ -1,4 +1,10 @@
-import { Character, CharacterStatKey, CharacterStatsMap } from "./api";
+import {
+  Character,
+  CharacterStatKey,
+  CharacterStatsMap,
+  FlatBaseStats,
+  LightCone,
+} from "./api";
 
 export type CharacterStatInputKind = "flat" | "percent";
 
@@ -199,4 +205,36 @@ export function formatCharacterStatChip(
   value: number | undefined,
 ) {
   return `${CHARACTER_STAT_UI[statKey].label}: ${formatCharacterStatValue(statKey, value)}`;
+}
+
+const FLAT_BASE_STAT_KEYS = ["hp", "atk", "def"] as const;
+
+/** "Vida: 1058 · Ataque: 582 · Defensa: 463", skipping unknown stats. */
+export function formatFlatStatsSummary(
+  stats: Partial<FlatBaseStats> | null | undefined,
+) {
+  if (!stats) {
+    return "";
+  }
+
+  return FLAT_BASE_STAT_KEYS.filter((statKey) => stats[statKey] != null)
+    .map((statKey) => formatCharacterStatChip(statKey, stats[statKey] ?? undefined))
+    .join(" · ");
+}
+
+/** Cone picker label: identity plus the max-level base stats when known. */
+export function formatLightConeOptionLabel(
+  lightCone: Pick<
+    LightCone,
+    "name" | "path" | "rarity" | "baseHp" | "baseAtk" | "baseDef"
+  >,
+) {
+  const label = `${lightCone.name} - ${lightCone.path} - ${lightCone.rarity}*`;
+  const stats = formatFlatStatsSummary({
+    hp: lightCone.baseHp,
+    atk: lightCone.baseAtk,
+    def: lightCone.baseDef,
+  });
+
+  return stats ? `${label} · ${stats}` : label;
 }

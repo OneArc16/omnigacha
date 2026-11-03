@@ -6,6 +6,7 @@ import { buildEmptyCharacterStatsFormValues } from '../../../lib/character-stats
 import {
   buildCreateCharacterFormValues,
   buildEditCharacterFormValues,
+  buildUserCharacterEditPayload,
   buildUserCharacterPayload,
   formatLightConeSummary,
 } from './user-character-payload';
@@ -163,5 +164,100 @@ test('formatLightConeSummary describes the equipped cone', () => {
       }),
     ),
     'Cono: Patience · Nivel 80',
+  );
+});
+
+test('formatLightConeSummary appends the cone stats when the roster provides them', () => {
+  assert.equal(
+    formatLightConeSummary(
+      rosterEntry({
+        lightCone: { id: 9, name: 'In the Night', path: 'Hunt', rarity: 5 },
+        lightConeLevel: 80,
+        lightConeStats: { hp: 1058, atk: 582, def: 463 },
+      }),
+    ),
+    'Cono: In the Night · Nivel 80 · Vida: 1058 · Ataque: 582 · Defensa: 463',
+  );
+  assert.equal(
+    formatLightConeSummary(
+      rosterEntry({
+        lightCone: { id: 9, name: 'In the Night', path: 'Hunt', rarity: 5 },
+        lightConeLevel: 80,
+        lightConeStats: null,
+      }),
+    ),
+    'Cono: In the Night · Nivel 80',
+  );
+});
+
+const EDIT_CHARACTER = {
+  ...CHARACTER,
+  defaultStats: { atk: 679, crit_rate: 0.05, speed: 101 },
+  statProfile: {
+    prioritizedStatKeys: ['atk', 'crit_rate', 'speed'],
+    enabledStatKeys: [],
+  },
+} as unknown as Character;
+
+function editEntry() {
+  return rosterEntry({
+    character: EDIT_CHARACTER,
+    stats: { atk: 2800, crit_rate: 0.755, speed: 134 },
+  });
+}
+
+test('edit payload sends only the stats changed from the loaded entry', () => {
+  const initial = buildEditCharacterFormValues(editEntry(), []);
+  const edited = {
+    ...initial,
+    stats: { ...initial.stats, atk: '3000' },
+  };
+
+  const payload = buildUserCharacterEditPayload(edited, initial, EDIT_CHARACTER);
+
+  assert.deepEqual(payload, {
+    characterId: 3,
+    level: 70,
+    eidolon: 1,
+    stats: { atk: 3000 },
+    lightConeId: null,
+    lightConeLevel: null,
+  });
+});
+
+test('edit payload omits stats when no stat changed, keeping their sources', () => {
+  const initial = buildEditCharacterFormValues(editEntry(), []);
+  const reformatted = {
+    ...initial,
+    level: '75',
+    stats: { ...initial.stats, crit_rate: ' 75.50 ', speed: '134.0' },
+  };
+
+  const payload = buildUserCharacterEditPayload(reformatted, initial, EDIT_CHARACTER);
+
+  assert.equal('stats' in payload, false);
+  assert.equal(payload.level, 75);
+});
+
+test('edit payload rejects a changed stat left blank or invalid', () => {
+  const initial = buildEditCharacterFormValues(editEntry(), []);
+
+  assert.throws(
+    () =>
+      buildUserCharacterEditPayload(
+        { ...initial, stats: { ...initial.stats, atk: '' } },
+        initial,
+        EDIT_CHARACTER,
+      ),
+    /Completa el campo atk con un valor válido\./,
+  );
+  assert.throws(
+    () =>
+      buildUserCharacterEditPayload(
+        { ...initial, stats: { ...initial.stats, speed: 'abc' } },
+        initial,
+        EDIT_CHARACTER,
+      ),
+    /Completa el campo speed con un valor válido\./,
   );
 });

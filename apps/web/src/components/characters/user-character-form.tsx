@@ -5,6 +5,7 @@ import { Character, CharacterStatKey, LightCone } from '../../lib/api';
 import {
   CharacterStatsFormValues,
   formatCharacterStatChip,
+  formatLightConeOptionLabel,
   getVisibleCharacterStatKeys,
 } from '../../lib/character-stats';
 import { Badge } from '../ui/badge';
@@ -160,7 +161,7 @@ export function UserCharacterForm({
               <option value="">Sin cono registrado</option>
               {compatibleLightCones.map((lightCone) => (
                 <option key={lightCone.id} value={String(lightCone.id)}>
-                  {lightCone.name} - {lightCone.path} - {lightCone.rarity}*
+                  {formatLightConeOptionLabel(lightCone)}
                 </option>
               ))}
             </Select>

@@ -9,6 +9,7 @@ import {
   buildCharacterStatsFormValues,
   buildEmptyCharacterStatsFormValues,
   formatCharacterStatChip,
+  formatFlatStatsSummary,
   fromStatInputValue,
   getVisibleCharacterStatKeys,
 } from '../../../lib/character-stats';
@@ -136,6 +137,39 @@ export function buildUserCharacterPayload(
   };
 }
 
+/**
+ * Edit payload: only the visible stats whose value differs from the form values
+ * loaded for the entry are sent, so untouched stats keep their source (catalog
+ * default stays catalog default). Without changes the `stats` key is omitted.
+ */
+export function buildUserCharacterEditPayload(
+  values: UserCharacterFormValues,
+  initialValues: UserCharacterFormValues,
+  character: Character,
+): UserCharacterMutationPayload {
+  const payload = buildUserCharacterPayload(values, character, false);
+  const changedStats: CharacterStatsMap = {};
+
+  for (const statKey of getVisibleCharacterStatKeys(character)) {
+    const nextValue = fromStatInputValue(statKey, values.stats[statKey]);
+    const initialValue = fromStatInputValue(statKey, initialValues.stats[statKey]);
+
+    if (nextValue === initialValue) {
+      continue;
+    }
+
+    if (nextValue === null) {
+      throw new Error(`Completa el campo ${statKey} con un valor válido.`);
+    }
+
+    changedStats[statKey] = nextValue;
+  }
+
+  return Object.keys(changedStats).length > 0
+    ? { ...payload, stats: changedStats }
+    : payload;
+}
+
 export function formatRosterSummary(entry: UserCharacter) {
   return getVisibleCharacterStatKeys(entry.character)
     .slice(0, 4)
@@ -150,7 +184,14 @@ export function formatLightConeSummary(entry: UserCharacter) {
     return 'Sin cono de luz registrado';
   }
 
-  return entry.lightConeLevel
-    ? `Cono: ${lightConeName} · Nivel ${entry.lightConeLevel}`
-    : `Cono: ${lightConeName}`;
+  const parts = [`Cono: ${lightConeName}`];
+  if (entry.lightConeLevel) {
+    parts.push(`Nivel ${entry.lightConeLevel}`);
+  }
+  const stats = formatFlatStatsSummary(entry.lightConeStats);
+  if (stats) {
+    parts.push(stats);
+  }
+
+  return parts.join(' · ');
 }

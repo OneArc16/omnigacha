@@ -356,12 +356,35 @@ export type Character = {
   defaultStats: CharacterStatsMap;
 };
 
+/** Structured, seed-managed light cone effect (read-only in the web). */
+export type LightConeEffect = {
+  stat: string;
+  condition: string;
+  target: string;
+  /** One value per superimposition level. */
+  values: number[];
+  scalesWith: string | null;
+  scalingCap: number | null;
+  note: string | null;
+};
+
+export type FlatBaseStats = {
+  hp: number | null;
+  atk: number | null;
+  def: number | null;
+};
+
 export type LightCone = {
   id: number;
   name: string;
   slug: string;
   path: string;
   rarity: number;
+  /** Max-level base stats; null when the catalog does not know them yet. */
+  baseHp: number | null;
+  baseAtk: number | null;
+  baseDef: number | null;
+  effects: LightConeEffect[];
   effectDescription?: string | null;
   status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
   splashArtAssetId?: number | null;
@@ -453,6 +476,11 @@ export type UserCharacter = {
     name: string;
     path: string;
     rarity: number;
+    baseHp?: number | null;
+    baseAtk?: number | null;
+    baseDef?: number | null;
   } | null;
+  /** Cone base stats scaled to `lightConeLevel`; null without cone or base stats. */
+  lightConeStats?: { hp: number; atk: number; def: number } | null;
   character: Character;
 };

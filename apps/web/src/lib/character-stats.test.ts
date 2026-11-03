@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import type { Character } from './api';
+import type { Character, LightCone } from './api';
 import {
   buildCharacterStatsFormValues,
   formatCharacterStatChip,
+  formatFlatStatsSummary,
+  formatLightConeOptionLabel,
   fromStatInputValue,
   getVisibleCharacterStatKeys,
   toStatInputValue,
@@ -66,4 +68,36 @@ test('getVisibleCharacterStatKeys falls back to the core offensive stats', () =>
 test('formatCharacterStatChip labels the value and marks missing stats', () => {
   assert.equal(formatCharacterStatChip('crit_rate', 0.05), 'Prob. crítico (%): 5%');
   assert.equal(formatCharacterStatChip('atk', undefined), 'Ataque: -');
+});
+
+test('formatFlatStatsSummary joins the known flat stats with the app labels', () => {
+  assert.equal(
+    formatFlatStatsSummary({ hp: 1058, atk: 582, def: 463 }),
+    'Vida: 1058 · Ataque: 582 · Defensa: 463',
+  );
+  assert.equal(formatFlatStatsSummary({ hp: null, atk: 582, def: null }), 'Ataque: 582');
+  assert.equal(formatFlatStatsSummary({ hp: null, atk: null, def: null }), '');
+  assert.equal(formatFlatStatsSummary(null), '');
+  assert.equal(formatFlatStatsSummary(undefined), '');
+});
+
+test('formatLightConeOptionLabel appends the max-level base stats when known', () => {
+  const lightCone = {
+    id: 1,
+    name: 'In the Night',
+    path: 'Hunt',
+    rarity: 5,
+    baseHp: 1058,
+    baseAtk: 582,
+    baseDef: 463,
+  } as LightCone;
+
+  assert.equal(
+    formatLightConeOptionLabel(lightCone),
+    'In the Night - Hunt - 5* · Vida: 1058 · Ataque: 582 · Defensa: 463',
+  );
+  assert.equal(
+    formatLightConeOptionLabel({ ...lightCone, baseHp: null, baseAtk: null, baseDef: null }),
+    'In the Night - Hunt - 5*',
+  );
 });
