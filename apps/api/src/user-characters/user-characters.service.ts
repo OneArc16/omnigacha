@@ -6,13 +6,13 @@ import {
 import { Prisma } from '@prisma/client';
 import {
   buildCharacterStatSources,
-  type CharacterStatKey,
   type CharacterStatMap,
   type CharacterStatSourceMap,
   mergeCharacterStats,
   normalizeUserStatsMap,
   parseCharacterStatSources,
 } from '../characters/character-catalog';
+import { resolveRosterEntryStats } from '../characters/roster-entry-stats';
 import {
   characterCatalogInclude,
   mapCharacterCatalogRow,
@@ -31,7 +31,15 @@ const userCharacterInclude = {
     include: characterCatalogInclude,
   },
   lightCone: {
-    select: { id: true, name: true, path: true, rarity: true },
+    select: {
+      id: true,
+      name: true,
+      path: true,
+      rarity: true,
+      baseHp: true,
+      baseAtk: true,
+      baseDef: true,
+    },
   },
 } satisfies Prisma.UserCharacterInclude;
 
@@ -176,12 +184,7 @@ export class UserCharactersService {
 
   private mapUserCharacterRow(row: UserCharacterRow) {
     const character = mapCharacterCatalogRow(row.character);
-    const fallbackStats = this.readLegacyStats(row);
-    const storedStats = this.parseCharacterStats(row.stats);
-    const stats = mergeCharacterStats(character.defaultStats, {
-      ...fallbackStats,
-      ...storedStats,
-    });
+    const { stats, lightConeBaseStats } = resolveRosterEntryStats(row);
 
     return {
       id: row.id,
@@ -206,6 +209,13 @@ export class UserCharactersService {
       stats,
       statSources: parseCharacterStatSources(row.statSources),
       lightCone: row.lightCone,
+      lightConeStats: lightConeBaseStats
+        ? {
+            hp: Math.round(lightConeBaseStats.hp),
+            atk: Math.round(lightConeBaseStats.atk),
+            def: Math.round(lightConeBaseStats.def),
+          }
+        : null,
       character,
     };
   }
@@ -287,43 +297,6 @@ export class UserCharactersService {
     }
 
     return normalizeUserStatsMap(legacyStats);
-  }
-
-  private readLegacyStats(row: UserCharacterRow): CharacterStatMap {
-    return normalizeUserStatsMap({
-      hp: row.hp ?? undefined,
-      atk: row.atk,
-      def: row.def ?? undefined,
-      speed: row.speed,
-      crit_rate: row.critRate,
-      crit_damage: row.critDamage,
-      break_effect: row.breakEffect ?? undefined,
-      energy_regen_rate: row.energyRegenRate ?? undefined,
-      effect_hit_rate: row.effectHitRate ?? undefined,
-      effect_res: row.effectRes ?? undefined,
-      elemental_dmg_bonus: row.elementalDmgBonus ?? undefined,
-    });
-  }
-
-  private parseCharacterStats(
-    rawStats: Prisma.JsonValue | null,
-  ): CharacterStatMap {
-    if (!rawStats || typeof rawStats !== 'object' || Array.isArray(rawStats)) {
-      return {};
-    }
-
-    const normalized: CharacterStatMap = {};
-    for (const key of Object.keys(rawStats)) {
-      const statKey = key as CharacterStatKey;
-      const value = rawStats[key];
-      if (typeof value !== 'number') {
-        continue;
-      }
-
-      normalized[statKey] = value;
-    }
-
-    return normalizeUserStatsMap(normalized);
   }
 
   private toPersistenceStats(

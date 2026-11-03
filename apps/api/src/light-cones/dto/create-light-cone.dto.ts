@@ -24,6 +24,22 @@ export class CreateLightConeDto {
   @Min(1)
   rarity!: number;
 
+  // Max-level (Lv80) base stats; null when unknown.
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  baseHp?: number | null;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  baseAtk?: number | null;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  baseDef?: number | null;
+
   @IsOptional()
   @IsNotEmpty()
   effectDescription?: string;

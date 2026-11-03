@@ -22,17 +22,14 @@ import {
   buildFallbackPathConeModifiers,
   resolveEquippedLightConeModifiers,
 } from '../analysis/light-cone-effects';
-import { resolveLightConeBaseStats } from '../analysis/light-cone-base-stats';
 import type { AnalysisCharacter, SynergyEdge } from '../analysis/types';
 import {
-  buildCharacterDefaultStats,
   type CharacterStatKey,
   type CharacterStatMap,
   mergeCharacterStats,
   normalizeUserStatsMap,
-  parseCharacterStatSources,
-  pickUserProvidedStats,
 } from '../characters/character-catalog';
+import { resolveRosterEntryStats } from '../characters/roster-entry-stats';
 import {
   characterCatalogInclude,
   mapCharacterCatalogRow,
@@ -631,23 +628,8 @@ export class SimulationsService {
     entry: OwnedRosterEntry,
   ): AnalysisCharacter {
     const catalogCharacter = mapCharacterCatalogRow(entry.character);
-    // Defaults include the equipped cone's base stats; user panel values already
-    // include them, so they replace the defaults instead of adding up.
-    const lightConeBaseStats = entry.lightCone
-      ? resolveLightConeBaseStats(entry.lightCone, entry.lightConeLevel)
-      : null;
-    const defaultStats = buildCharacterDefaultStats({
-      ...entry.character,
-      lightConeBaseStats,
-    });
-    const userStats = pickUserProvidedStats(
-      {
-        ...this.readLegacyStats(entry),
-        ...this.parseCharacterStats(entry.stats),
-      },
-      parseCharacterStatSources(entry.statSources),
-    );
-    const mergedStats = mergeCharacterStats(defaultStats, userStats);
+    const { stats: mergedStats, lightConeBaseStats } =
+      resolveRosterEntryStats(entry);
     const equippedLightCone = entry.lightCone
       ? {
           name: entry.lightCone.name,
@@ -796,43 +778,6 @@ export class SimulationsService {
     }
 
     return subset;
-  }
-
-  private parseCharacterStats(
-    rawStats: Prisma.JsonValue | null,
-  ): CharacterStatMap {
-    if (!rawStats || typeof rawStats !== 'object' || Array.isArray(rawStats)) {
-      return {};
-    }
-
-    const normalized: CharacterStatMap = {};
-    for (const key of Object.keys(rawStats)) {
-      const statKey = key as CharacterStatKey;
-      const value = rawStats[key];
-      if (typeof value !== 'number') {
-        continue;
-      }
-
-      normalized[statKey] = value;
-    }
-
-    return normalizeUserStatsMap(normalized);
-  }
-
-  private readLegacyStats(entry: OwnedRosterEntry): CharacterStatMap {
-    return normalizeUserStatsMap({
-      hp: entry.hp ?? undefined,
-      atk: entry.atk,
-      def: entry.def ?? undefined,
-      speed: entry.speed,
-      crit_rate: entry.critRate,
-      crit_damage: entry.critDamage,
-      break_effect: entry.breakEffect ?? undefined,
-      energy_regen_rate: entry.energyRegenRate ?? undefined,
-      effect_hit_rate: entry.effectHitRate ?? undefined,
-      effect_res: entry.effectRes ?? undefined,
-      elemental_dmg_bonus: entry.elementalDmgBonus ?? undefined,
-    });
   }
 
   private resolveCustomTeamEntries(

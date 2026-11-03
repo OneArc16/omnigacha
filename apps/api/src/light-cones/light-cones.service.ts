@@ -17,6 +17,9 @@ type LightConeWriteDefaults = {
   slug: string;
   path: string;
   rarity: number;
+  baseHp: number | null;
+  baseAtk: number | null;
+  baseDef: number | null;
   effectDescription: string | null;
   status: CatalogStatus;
   splashArtAssetId: number | null;
@@ -31,6 +34,9 @@ function buildLightConeWriteData(
     slug: dto.slug ?? current.slug,
     path: dto.path ?? current.path,
     rarity: dto.rarity ?? current.rarity,
+    baseHp: dto.baseHp === undefined ? current.baseHp : dto.baseHp,
+    baseAtk: dto.baseAtk === undefined ? current.baseAtk : dto.baseAtk,
+    baseDef: dto.baseDef === undefined ? current.baseDef : dto.baseDef,
     effectDescription:
       dto.effectDescription === undefined
         ? current.effectDescription
@@ -56,6 +62,9 @@ export class LightConesService {
           slug,
           path: dto.path,
           rarity: dto.rarity,
+          baseHp: dto.baseHp ?? null,
+          baseAtk: dto.baseAtk ?? null,
+          baseDef: dto.baseDef ?? null,
           effectDescription: dto.effectDescription ?? null,
           status: dto.status ?? CatalogStatus.DRAFT,
           splashArtAssetId: dto.splashArtAssetId ?? null,
@@ -112,6 +121,9 @@ export class LightConesService {
           slug: true,
           path: true,
           rarity: true,
+          baseHp: true,
+          baseAtk: true,
+          baseDef: true,
           effectDescription: true,
           status: true,
           splashArtAssetId: true,
@@ -134,6 +146,9 @@ export class LightConesService {
           slug: nextSlug,
           path: current.path,
           rarity: current.rarity,
+          baseHp: current.baseHp,
+          baseAtk: current.baseAtk,
+          baseDef: current.baseDef,
           effectDescription: current.effectDescription,
           status: dto.status ?? current.status,
           splashArtAssetId: current.splashArtAssetId,
