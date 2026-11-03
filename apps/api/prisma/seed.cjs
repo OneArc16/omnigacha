@@ -6,12 +6,18 @@ const {
 } = require('@prisma/client');
 const { hashSync } = require('bcryptjs');
 const XLSX = require('xlsx');
+const {
+  indexLightConeEffects,
+  loadLightConeEffects,
+} = require('./light-cone-effects.cjs');
 
 const prisma = new PrismaClient();
 
 const ROOT_DIR = path.resolve(__dirname, '..', '..', '..');
 const CHARACTERS_XLSX_PATH = path.join(ROOT_DIR, 'BD Personajes.xlsx');
 const TAGS_XLSX_PATH = path.join(ROOT_DIR, 'Tags.xlsx');
+const LIGHT_CONES_SHEET_NAME = 'Conos de luz';
+const LIGHT_CONE_RARITIES = new Set([3, 4, 5]);
 const GAME_VERSION = '3.8';
 const DEFAULT_BASE_CRIT_RATE = 0.05;
 const DEFAULT_BASE_CRIT_DAMAGE = 0.5;
@@ -105,129 +111,6 @@ const MANUAL_ALIASES_BY_NAME = {
   Hyacine: ['Ica'],
   Midei: ['Mydei', 'Mydeimos', 'Mideimos'],
 };
-
-const lightCones = [
-  {
-    name: 'Along the Passing Shore',
-    path: 'Nihility',
-    rarity: 5,
-    effectDescription: 'Crit-focused signature cone with debuff synergy.',
-  },
-  {
-    name: 'Good Night and Sleep Well',
-    path: 'Nihility',
-    rarity: 4,
-    effectDescription: 'Scales with debuff count and fits DoT or debuff teams.',
-  },
-  {
-    name: 'Eyes of the Prey',
-    path: 'Nihility',
-    rarity: 4,
-    effectDescription: 'Boosts effect hit rate and damage over time output.',
-  },
-  {
-    name: 'Patience Is All You Need',
-    path: 'Nihility',
-    rarity: 5,
-    effectDescription: 'Premium Kafka option with speed and damage bonuses.',
-  },
-  {
-    name: 'But the Battle Isnt Over',
-    path: 'Harmony',
-    rarity: 5,
-    effectDescription: 'Energy and team utility for hypercarry supports.',
-  },
-  {
-    name: 'Past and Future',
-    path: 'Harmony',
-    rarity: 4,
-    effectDescription: 'Simple buffing cone for action-forward support units.',
-  },
-  {
-    name: 'Carve the Moon, Weave the Clouds',
-    path: 'Harmony',
-    rarity: 4,
-    effectDescription: 'Rotating team buffs for general Harmony value.',
-  },
-  {
-    name: 'Earthly Escapade',
-    path: 'Harmony',
-    rarity: 5,
-    effectDescription: 'High-value crit support option for premium buffers.',
-  },
-  {
-    name: 'Echoes of the Coffin',
-    path: 'Abundance',
-    rarity: 5,
-    effectDescription: 'Healing utility with extra team tempo support.',
-  },
-  {
-    name: 'Time Waits for No One',
-    path: 'Abundance',
-    rarity: 5,
-    effectDescription: 'Reliable healing cone with extra damage contribution.',
-  },
-  {
-    name: 'Shared Feeling',
-    path: 'Abundance',
-    rarity: 4,
-    effectDescription: 'Energy support and healing for utility sustain builds.',
-  },
-  {
-    name: 'Moment of Victory',
-    path: 'Preservation',
-    rarity: 5,
-    effectDescription: 'Defensive signature cone for tanky preservation units.',
-  },
-  {
-    name: 'Texture of Memories',
-    path: 'Preservation',
-    rarity: 5,
-    effectDescription: 'Free defensive option with strong survivability value.',
-  },
-  {
-    name: 'Trend of the Universal Market',
-    path: 'Preservation',
-    rarity: 4,
-    effectDescription: 'Utility option that adds burn pressure in some teams.',
-  },
-  {
-    name: 'On the Fall of an Aeon',
-    path: 'Destruction',
-    rarity: 5,
-    effectDescription: 'F2P premium attack scaling cone for destruction carries.',
-  },
-  {
-    name: 'Something Irreplaceable',
-    path: 'Destruction',
-    rarity: 5,
-    effectDescription: 'Generalist destruction cone with sustain and damage.',
-  },
-  {
-    name: 'The Moles Welcome You',
-    path: 'Destruction',
-    rarity: 4,
-    effectDescription: 'Stacking attack option for budget destruction builds.',
-  },
-  {
-    name: 'Worrisome, Blissful',
-    path: 'Hunt',
-    rarity: 5,
-    effectDescription: 'Follow-up oriented signature option for Hunt units.',
-  },
-  {
-    name: 'Cruising in the Stellar Sea',
-    path: 'Hunt',
-    rarity: 5,
-    effectDescription: 'Excellent F2P cone with strong crit support.',
-  },
-  {
-    name: 'Only Silence Remains',
-    path: 'Hunt',
-    rarity: 4,
-    effectDescription: 'Solid single-target cone when enemy count is low.',
-  },
-];
 
 const synergyRules = [
   { source: 'Kafka', target: 'Black Swan', weight: 95, note: 'Best in slot DoT core.' },
@@ -341,9 +224,13 @@ function normalizeStatsMap(stats) {
   return normalized;
 }
 
-function readSheetRows(filePath) {
+function readSheetRows(filePath, sheetName) {
   const workbook = XLSX.readFile(filePath);
-  const sheet = workbook.Sheets[workbook.SheetNames[0]];
+  const sheet = workbook.Sheets[sheetName ?? workbook.SheetNames[0]];
+  if (!sheet) {
+    throw new Error(`La hoja ${sheetName} no existe en ${path.basename(filePath)}.`);
+  }
+
   return XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
 }
 
@@ -493,6 +380,92 @@ function buildCharacterCatalog(tagCatalog) {
   }
 
   return characters;
+}
+
+function buildLightConeCatalog() {
+  const validPaths = new Set(Object.values(PATH_BY_ES));
+  const rows = readSheetRows(CHARACTERS_XLSX_PATH, LIGHT_CONES_SHEET_NAME).slice(2);
+  const seenKeys = new Set();
+  const lightCones = [];
+
+  for (const row of rows) {
+    const name = parseString(row[0]);
+    if (!name) {
+      continue;
+    }
+
+    const lightConePath = assertColumnValue(row, 1, 'Path');
+    if (!validPaths.has(lightConePath)) {
+      throw new Error(`Via invalida para el cono ${name}: ${lightConePath}.`);
+    }
+
+    const rarity = parseIntStrict(row[2]);
+    if (!LIGHT_CONE_RARITIES.has(rarity)) {
+      throw new Error(`Rareza invalida para el cono ${name}: ${row[2]}.`);
+    }
+
+    const baseHp = parseIntStrict(row[3]);
+    const baseAtk = parseIntStrict(row[4]);
+    const baseDef = parseIntStrict(row[5]);
+    if (!baseHp || !baseAtk || !baseDef) {
+      throw new Error(`El cono ${name} tiene stats base invalidos.`);
+    }
+
+    const key = toLightConeKey(name);
+    if (seenKeys.has(key)) {
+      throw new Error(`El cono ${name} esta duplicado en la hoja ${LIGHT_CONES_SHEET_NAME}.`);
+    }
+    seenKeys.add(key);
+
+    lightCones.push({
+      name,
+      path: lightConePath,
+      rarity,
+      baseHp,
+      baseAtk,
+      baseDef,
+      effectDescription: assertColumnValue(row, 6, 'Passive'),
+    });
+  }
+
+  return lightCones;
+}
+
+// Ignores spacing and punctuation so legacy names such as
+// "But the Battle Isnt Over" resolve to the sheet's "But the Battle Isn't Over".
+function toLightConeKey(name) {
+  return normalizeText(name).replace(/\s+/g, '');
+}
+
+async function seedLightCones(tx, lightCones, effectsByName) {
+  const existingLightCones = await tx.lightCone.findMany({
+    select: { id: true, name: true },
+  });
+  const existingIdByKey = new Map(
+    existingLightCones.map((lightCone) => [toLightConeKey(lightCone.name), lightCone.id]),
+  );
+
+  let effectCount = 0;
+  for (const lightCone of lightCones) {
+    const data = {
+      ...lightCone,
+      slug: slugify(lightCone.name),
+      status: 'PUBLISHED',
+    };
+    const existingId = existingIdByKey.get(toLightConeKey(lightCone.name));
+    const { id: lightConeId } = existingId
+      ? await tx.lightCone.update({ where: { id: existingId }, data })
+      : await tx.lightCone.create({ data });
+
+    const effects = effectsByName.get(lightCone.name);
+    await tx.lightConeEffect.deleteMany({ where: { lightConeId } });
+    await tx.lightConeEffect.createMany({
+      data: effects.map((effect, sortOrder) => ({ ...effect, lightConeId, sortOrder })),
+    });
+    effectCount += effects.length;
+  }
+
+  return effectCount;
 }
 
 function buildExistingCharacterLookup(existingCharacters) {
@@ -690,6 +663,8 @@ function createTraceRows(characterId, record) {
 async function seedCharacterCatalog() {
   const tagCatalog = buildTagCatalog();
   const characterCatalog = buildCharacterCatalog(tagCatalog);
+  const lightCones = buildLightConeCatalog();
+  const lightConeEffectsByName = indexLightConeEffects(loadLightConeEffects(), lightCones);
   const existingCharacters = await prisma.character.findMany({
     include: {
       aliases: true,
@@ -854,23 +829,7 @@ async function seedCharacterCatalog() {
       });
     }
 
-    for (const lightCone of lightCones) {
-      await tx.lightCone.upsert({
-        where: { name: lightCone.name },
-        create: {
-          ...lightCone,
-          slug: slugify(lightCone.name),
-          status: 'PUBLISHED',
-        },
-        update: {
-          slug: slugify(lightCone.name),
-          path: lightCone.path,
-          rarity: lightCone.rarity,
-          effectDescription: lightCone.effectDescription,
-          status: 'PUBLISHED',
-        },
-      });
-    }
+    const lightConeEffectCount = await seedLightCones(tx, lightCones, lightConeEffectsByName);
 
     const resolutionLookup = new Map();
     for (const record of importedCharacters) {
@@ -906,6 +865,7 @@ async function seedCharacterCatalog() {
       traceCount: traceRows.length,
       staleCharacterCount: staleCharacters.length,
       lightConeCount: lightCones.length,
+      lightConeEffectCount,
       synergyCount: synergyRules.length,
     };
   });
@@ -940,7 +900,8 @@ async function main() {
   console.log(
     `Seed completado: ${result.characterCount} personajes, ${result.tagCount} tags, ` +
       `${result.aliasCount} aliases, ${result.traceCount} trace stats, ` +
-      `${result.lightConeCount} light cones y ${result.synergyCount} reglas de sinergia.`,
+      `${result.lightConeCount} light cones (${result.lightConeEffectCount} efectos) y ` +
+      `${result.synergyCount} reglas de sinergia.`,
   );
 }
 

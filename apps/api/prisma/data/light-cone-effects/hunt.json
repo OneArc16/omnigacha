@@ -1,0 +1,138 @@
+[
+  {
+    "lightCone": "Arrows",
+    "effects": [
+      { "stat": "CRIT_RATE", "values": [0.12, 0.15, 0.18, 0.21, 0.24], "condition": "CONDITIONAL", "target": "WEARER", "note": "For 3 turns at the beginning of the battle." }
+    ]
+  },
+  {
+    "lightCone": "Darting Arrow",
+    "effects": [
+      { "stat": "ATK_PERCENT", "values": [0.24, 0.3, 0.36, 0.42, 0.48], "condition": "CONDITIONAL", "target": "WEARER", "note": "For 3 turns after the wearer defeats an enemy." }
+    ]
+  },
+  {
+    "lightCone": "Only Silence Remains",
+    "effects": [
+      { "stat": "ATK_PERCENT", "values": [0.16, 0.2, 0.24, 0.28, 0.32], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "CRIT_RATE", "values": [0.12, 0.15, 0.18, 0.21, 0.24], "condition": "CONDITIONAL", "target": "WEARER", "note": "If there are 2 or fewer enemies on the field." }
+    ]
+  },
+  {
+    "lightCone": "Swordplay",
+    "effects": [
+      { "stat": "DMG_BONUS", "values": [0.4, 0.5, 0.6, 0.7, 0.8], "condition": "CONDITIONAL", "target": "WEARER", "note": "8%/10%/12%/14%/16% per stack, max 5 stacks; gained each time the wearer hits the same target, dispelled on target change." }
+    ]
+  },
+  {
+    "lightCone": "Return to Darkness",
+    "effects": [
+      { "stat": "CRIT_RATE", "values": [0.12, 0.15, 0.18, 0.21, 0.24], "condition": "ALWAYS", "target": "WEARER" }
+    ],
+    "unmodeled": "After a CRIT Hit, 16%/20%/24%/28%/32% fixed chance to dispel 1 buff on the target enemy, once per attack."
+  },
+  {
+    "lightCone": "In the Night",
+    "effects": [
+      { "stat": "CRIT_RATE", "values": [0.18, 0.21, 0.24, 0.27, 0.3], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "DMG_BONUS", "values": [0.36, 0.42, 0.48, 0.54, 0.6], "condition": "CONDITIONAL", "target": "WEARER", "note": "Basic ATK and Skill DMG: 6%/7%/8%/9%/10% per 10 SPD above 100, max 6 stacks." },
+      { "stat": "CRIT_DAMAGE", "values": [0.72, 0.84, 0.96, 1.08, 1.2], "condition": "CONDITIONAL", "target": "WEARER", "note": "Ultimate CRIT DMG: 12%/14%/16%/18%/20% per 10 SPD above 100, max 6 stacks." }
+    ]
+  },
+  {
+    "lightCone": "Sleep Like the Dead",
+    "effects": [
+      { "stat": "CRIT_DAMAGE", "values": [0.3, 0.35, 0.4, 0.45, 0.5], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "CRIT_RATE", "values": [0.36, 0.42, 0.48, 0.54, 0.6], "condition": "CONDITIONAL", "target": "WEARER", "note": "For 1 turn after a Basic ATK or Skill does not CRIT; once every 3 turns." }
+    ]
+  },
+  {
+    "lightCone": "Cruising in the Stellar Sea",
+    "effects": [
+      { "stat": "CRIT_RATE", "values": [0.08, 0.1, 0.12, 0.14, 0.16], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "CRIT_RATE", "values": [0.08, 0.1, 0.12, 0.14, 0.16], "condition": "CONDITIONAL", "target": "WEARER", "note": "Against enemies with HP <= 50%." },
+      { "stat": "ATK_PERCENT", "values": [0.2, 0.25, 0.3, 0.35, 0.4], "condition": "CONDITIONAL", "target": "WEARER", "note": "For 2 turns after the wearer defeats an enemy." }
+    ]
+  },
+  {
+    "lightCone": "Subscribe for More!",
+    "effects": [
+      { "stat": "DMG_BONUS", "values": [0.24, 0.3, 0.36, 0.42, 0.48], "condition": "CONDITIONAL", "target": "WEARER", "note": "Basic ATK and Skill DMG." },
+      { "stat": "DMG_BONUS", "values": [0.24, 0.3, 0.36, 0.42, 0.48], "condition": "CONDITIONAL", "target": "WEARER", "note": "Additional Basic ATK and Skill DMG while the wearer's current Energy is at max." }
+    ]
+  },
+  {
+    "lightCone": "River Flows in Spring",
+    "effects": [
+      { "stat": "SPEED_PERCENT", "values": [0.08, 0.09, 0.1, 0.11, 0.12], "condition": "CONDITIONAL", "target": "WEARER", "note": "After entering battle; removed when the wearer takes DMG, resumes after the end of the wearer's next turn." },
+      { "stat": "DMG_BONUS", "values": [0.12, 0.15, 0.18, 0.21, 0.24], "condition": "CONDITIONAL", "target": "WEARER", "note": "After entering battle; removed when the wearer takes DMG, resumes after the end of the wearer's next turn." }
+    ]
+  },
+  {
+    "lightCone": "Adversarial",
+    "effects": [
+      { "stat": "SPEED_PERCENT", "values": [0.1, 0.12, 0.14, 0.16, 0.18], "condition": "CONDITIONAL", "target": "WEARER", "note": "For 2 turns after the wearer defeats an enemy." }
+    ]
+  },
+  {
+    "lightCone": "Worrisome, Blissful",
+    "effects": [
+      { "stat": "CRIT_RATE", "values": [0.18, 0.21, 0.24, 0.27, 0.3], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "DMG_BONUS", "values": [0.3, 0.35, 0.4, 0.45, 0.5], "condition": "CONDITIONAL", "target": "WEARER", "note": "Follow-up attack DMG." },
+      { "stat": "CRIT_DAMAGE", "values": [0.24, 0.28, 0.32, 0.36, 0.4], "condition": "CONDITIONAL", "target": "ALL_ALLIES", "note": "When hitting enemies under Tame: 12%/14%/16%/18%/20% per Tame stack, max 2 stacks; Tame is applied by the wearer's follow-up attacks." }
+    ]
+  },
+  {
+    "lightCone": "Baptism of Pure Thought",
+    "effects": [
+      { "stat": "CRIT_DAMAGE", "values": [0.2, 0.23, 0.26, 0.29, 0.32], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "CRIT_DAMAGE", "values": [0.24, 0.27, 0.3, 0.33, 0.36], "condition": "CONDITIONAL", "target": "WEARER", "note": "Against the target: 8%/9%/10%/11%/12% per debuff on it, max 3 stacks." },
+      { "stat": "DMG_BONUS", "values": [0.36, 0.42, 0.48, 0.54, 0.6], "condition": "CONDITIONAL", "target": "WEARER", "note": "Disputation: for 2 turns after using Ultimate to attack." },
+      { "stat": "DEF_IGNORE", "values": [0.24, 0.28, 0.32, 0.36, 0.4], "condition": "CONDITIONAL", "target": "WEARER", "note": "Disputation: follow-up attacks only, for 2 turns after using Ultimate to attack." }
+    ]
+  },
+  {
+    "lightCone": "Final Victor",
+    "effects": [
+      { "stat": "ATK_PERCENT", "values": [0.12, 0.14, 0.16, 0.18, 0.2], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "CRIT_DAMAGE", "values": [0.32, 0.36, 0.4, 0.44, 0.48], "condition": "CONDITIONAL", "target": "WEARER", "note": "Good Fortune: 8%/9%/10%/11%/12% per stack, max 4 stacks; gained on CRIT hit, removed at the end of the wearer's turn." }
+    ]
+  },
+  {
+    "lightCone": "Sailing Towards a Second Life",
+    "effects": [
+      { "stat": "BREAK_EFFECT", "values": [0.6, 0.7, 0.8, 0.9, 1], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "SPEED_PERCENT", "values": [0.12, 0.14, 0.16, 0.18, 0.2], "condition": "CONDITIONAL", "target": "WEARER", "note": "While the wearer's Break Effect in battle is 150% or greater." }
+    ],
+    "unmodeled": "The wearer's Break DMG ignores 20%/23%/26%/29%/32% of the target's DEF."
+  },
+  {
+    "lightCone": "Shadowed by Night",
+    "effects": [
+      { "stat": "BREAK_EFFECT", "values": [0.28, 0.35, 0.42, 0.49, 0.56], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "SPEED_PERCENT", "values": [0.08, 0.09, 0.1, 0.11, 0.12], "condition": "CONDITIONAL", "target": "WEARER", "note": "For 2 turns when entering battle or after dealing Break DMG; once per turn." }
+    ]
+  },
+  {
+    "lightCone": "I Venture Forth to Hunt",
+    "effects": [
+      { "stat": "CRIT_RATE", "values": [0.15, 0.175, 0.2, 0.225, 0.25], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "DEF_IGNORE", "values": [0.54, 0.6, 0.66, 0.72, 0.78], "condition": "CONDITIONAL", "target": "WEARER", "note": "Ultimate DMG only. Luminflux: 27%/30%/33%/36%/39% per stack, max 2 stacks; gained on follow-up attack, 1 stack removed when the wearer's turn ends." }
+    ]
+  },
+  {
+    "lightCone": "See You at the End",
+    "effects": [
+      { "stat": "CRIT_DAMAGE", "values": [0.24, 0.28, 0.32, 0.36, 0.4], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "DMG_BONUS", "values": [0.24, 0.28, 0.32, 0.36, 0.4], "condition": "CONDITIONAL", "target": "WEARER", "note": "Skill and Follow-up ATK DMG." }
+    ]
+  },
+  {
+    "lightCone": "The Hell Where Ideals Burn",
+    "effects": [
+      { "stat": "CRIT_RATE", "values": [0.16, 0.2, 0.24, 0.28, 0.32], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "ATK_PERCENT", "values": [0.4, 0.5, 0.6, 0.7, 0.8], "condition": "CONDITIONAL", "target": "WEARER", "note": "When entering battle, if the allies' Skill Points max limit is 6 or higher." },
+      { "stat": "ATK_PERCENT", "values": [0.4, 0.48, 0.6, 0.68, 0.8], "condition": "CONDITIONAL", "target": "WEARER", "note": "10%/12%/15%/17%/20% per stack, max 4 stacks; gained after the wearer uses a Skill." }
+    ]
+  }
+]

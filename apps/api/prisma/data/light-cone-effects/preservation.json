@@ -1,0 +1,113 @@
+[
+  {
+    "lightCone": "Amber",
+    "effects": [
+      { "stat": "DEF_PERCENT", "values": [0.16, 0.2, 0.24, 0.28, 0.32], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "DEF_PERCENT", "values": [0.16, 0.2, 0.24, 0.28, 0.32], "condition": "CONDITIONAL", "target": "WEARER", "note": "When the wearer's current HP is lower than 50%." }
+    ]
+  },
+  {
+    "lightCone": "Defense",
+    "effects": [],
+    "unmodeled": "When using Ultimate, restores HP by 18%/21%/24%/27%/30% of Max HP."
+  },
+  {
+    "lightCone": "Pioneering",
+    "effects": [],
+    "unmodeled": "When breaking an enemy's Weakness, restores HP by 12%/14%/16%/18%/20% of Max HP."
+  },
+  {
+    "lightCone": "Day One of My New Life",
+    "effects": [
+      { "stat": "DEF_PERCENT", "values": [0.16, 0.18, 0.2, 0.22, 0.24], "condition": "ALWAYS", "target": "WEARER" }
+    ],
+    "unmodeled": "After entering battle, increases DMG RES of all allies by 8%/9%/10%/11%/12% (does not stack)."
+  },
+  {
+    "lightCone": "Landau's Choice",
+    "effects": [],
+    "unmodeled": "The wearer is more likely to be attacked; DMG taken is reduced by 16%/18%/20%/22%/24%."
+  },
+  {
+    "lightCone": "This Is Me!",
+    "effects": [
+      { "stat": "DEF_PERCENT", "values": [0.16, 0.2, 0.24, 0.28, 0.32], "condition": "ALWAYS", "target": "WEARER" }
+    ],
+    "unmodeled": "Ultimate DMG increases by 60%/75%/90%/105%/120% of the wearer's DEF, once per enemy target."
+  },
+  {
+    "lightCone": "Trend of the Universal Market",
+    "effects": [
+      { "stat": "DEF_PERCENT", "values": [0.16, 0.2, 0.24, 0.28, 0.32], "condition": "ALWAYS", "target": "WEARER" }
+    ],
+    "unmodeled": "When attacked, 100%/105%/110%/115%/120% base chance to Burn the attacker for 2 turns, dealing DoT equal to 40%/50%/60%/70%/80% of the wearer's DEF."
+  },
+  {
+    "lightCone": "We Are Wildfire",
+    "effects": [],
+    "unmodeled": "At the start of battle, DMG taken by all allies decreases by 8%/10%/12%/14%/16% for 5 turns, and all allies restore HP equal to 30%/35%/40%/45%/50% of their missing HP."
+  },
+  {
+    "lightCone": "Moment of Victory",
+    "effects": [
+      { "stat": "DEF_PERCENT", "values": [0.24, 0.28, 0.32, 0.36, 0.4], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "EFFECT_HIT_RATE", "values": [0.24, 0.28, 0.32, 0.36, 0.4], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "DEF_PERCENT", "values": [0.24, 0.28, 0.32, 0.36, 0.4], "condition": "CONDITIONAL", "target": "WEARER", "note": "When attacked, until the end of the wearer's turn." }
+    ],
+    "unmodeled": "Increases the chance for the wearer to be attacked."
+  },
+  {
+    "lightCone": "Texture of Memories",
+    "effects": [
+      { "stat": "EFFECT_RES", "values": [0.08, 0.1, 0.12, 0.14, 0.16], "condition": "ALWAYS", "target": "WEARER" }
+    ],
+    "unmodeled": "When attacked without a Shield, gains a Shield of 16%/20%/24%/28%/32% of Max HP for 2 turns (once every 3 turns). When attacked with a Shield, DMG taken decreases by 12%/15%/18%/21%/24%."
+  },
+  {
+    "lightCone": "She Already Shut Her Eyes",
+    "effects": [
+      { "stat": "HP_PERCENT", "values": [0.24, 0.28, 0.32, 0.36, 0.4], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "ENERGY_REGEN_RATE", "values": [0.12, 0.14, 0.16, 0.18, 0.2], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "DMG_BONUS", "values": [0.09, 0.105, 0.12, 0.135, 0.15], "condition": "CONDITIONAL", "target": "ALL_ALLIES", "note": "For 2 turns when the wearer's HP is decreased." }
+    ],
+    "unmodeled": "At the beginning of each wave, restores HP equal to 80%/85%/90%/95%/100% of HP already lost."
+  },
+  {
+    "lightCone": "Destiny's Threads Forewoven",
+    "effects": [
+      { "stat": "EFFECT_RES", "values": [0.12, 0.14, 0.16, 0.18, 0.2], "condition": "ALWAYS", "target": "WEARER" }
+    ],
+    "unmodeled": "DMG dealt increases by 0.8%/0.9%/1%/1.1%/1.2% per 100 DEF, up to 32%/36%/40%/44%/48% (DEF-to-DMG conversion)."
+  },
+  {
+    "lightCone": "Concert for Two",
+    "effects": [
+      { "stat": "DEF_PERCENT", "values": [0.16, 0.2, 0.24, 0.28, 0.32], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "DMG_BONUS", "values": [0.16, 0.2, 0.24, 0.28, 0.32], "condition": "CONDITIONAL", "target": "WEARER", "note": "4%/5%/6%/7%/8% per on-field character with a Shield; max 4 stacks assumed (passive states no cap)." }
+    ]
+  },
+  {
+    "lightCone": "Inherently Unjust Destiny",
+    "effects": [
+      { "stat": "DEF_PERCENT", "values": [0.4, 0.46, 0.52, 0.58, 0.64], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "CRIT_DAMAGE", "values": [0.4, 0.46, 0.52, 0.58, 0.64], "condition": "CONDITIONAL", "target": "WEARER", "note": "For 2 turns after the wearer provides a Shield to an ally." },
+      { "stat": "VULNERABILITY", "values": [0.1, 0.115, 0.13, 0.145, 0.16], "condition": "CONDITIONAL", "target": "ENEMIES", "note": "When the wearer's follow-up attack hits, 100%/115%/130%/145%/160% base chance; lasts 2 turns." }
+    ]
+  },
+  {
+    "lightCone": "Journey, Forever Peaceful",
+    "effects": [
+      { "stat": "DMG_BONUS", "values": [0.12, 0.14, 0.16, 0.18, 0.2], "condition": "CONDITIONAL", "target": "ALL_ALLIES", "note": "Allies that have a Shield." }
+    ],
+    "unmodeled": "Increases the wearer's provided Shield Effect by 12%/15%/18%/21%/24%."
+  },
+  {
+    "lightCone": "Though Worlds Apart",
+    "effects": [
+      { "stat": "ATK_PERCENT", "values": [0.64, 0.8, 0.96, 1.12, 1.28], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "DMG_BONUS", "values": [0.24, 0.3, 0.36, 0.42, 0.48], "condition": "CONDITIONAL", "target": "ALL_ALLIES", "note": "Redoubt: granted to all allies for 3 turns when the wearer uses Ultimate." },
+      { "stat": "DMG_BONUS", "values": [0.12, 0.15, 0.18, 0.21, 0.24], "condition": "CONDITIONAL", "target": "ALL_ALLIES", "note": "Redoubt, additional if the target has summons." }
+    ],
+    "unmodeled": "When using Ultimate, restores HP equal to 10%/13%/15%/18%/20% of the wearer's ATK for all allies, plus the same amount again for the ally with the lowest current HP."
+  }
+]

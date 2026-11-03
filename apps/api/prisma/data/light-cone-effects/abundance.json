@@ -1,0 +1,111 @@
+[
+  {
+    "lightCone": "Cornucopia",
+    "effects": [
+      { "stat": "OUTGOING_HEALING", "values": [0.12, 0.15, 0.18, 0.21, 0.24], "condition": "CONDITIONAL", "target": "WEARER", "note": "When the wearer uses their Skill or Ultimate." }
+    ]
+  },
+  {
+    "lightCone": "Fine Fruit",
+    "effects": [],
+    "unmodeled": "At the beginning of battle, regenerates 6/8/9/11/12 Energy for all allies (flat Energy)."
+  },
+  {
+    "lightCone": "Multiplication",
+    "effects": [],
+    "unmodeled": "After the wearer uses Basic ATK, their next action is Advanced Forward by 12%/14%/16%/18%/20% (action advance)."
+  },
+  {
+    "lightCone": "Perfect Timing",
+    "effects": [
+      { "stat": "EFFECT_RES", "values": [0.16, 0.2, 0.24, 0.28, 0.32], "condition": "ALWAYS", "target": "WEARER" }
+    ],
+    "unmodeled": "Outgoing Healing increases by 33%/36%/39%/42%/45% of Effect RES, up to 15%/18%/21%/24%/27% (stat conversion)."
+  },
+  {
+    "lightCone": "Post-Op Conversation",
+    "effects": [
+      { "stat": "ENERGY_REGEN_RATE", "values": [0.08, 0.1, 0.12, 0.14, 0.16], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "OUTGOING_HEALING", "values": [0.12, 0.15, 0.18, 0.21, 0.24], "condition": "CONDITIONAL", "target": "WEARER", "note": "When the wearer uses their Ultimate." }
+    ]
+  },
+  {
+    "lightCone": "Quid Pro Quo",
+    "effects": [],
+    "unmodeled": "At the start of the wearer's turn, regenerates 8/10/12/14/16 Energy for a random ally (excluding the wearer) with current Energy below 50% (flat Energy)."
+  },
+  {
+    "lightCone": "Shared Feeling",
+    "effects": [
+      { "stat": "OUTGOING_HEALING", "values": [0.1, 0.125, 0.15, 0.175, 0.2], "condition": "ALWAYS", "target": "WEARER" }
+    ],
+    "unmodeled": "When using Skill, regenerates 2/2/3/3/4 Energy for all allies (flat Energy)."
+  },
+  {
+    "lightCone": "Warmth Shortens Cold Nights",
+    "effects": [
+      { "stat": "HP_PERCENT", "values": [0.16, 0.2, 0.24, 0.28, 0.32], "condition": "ALWAYS", "target": "WEARER" }
+    ],
+    "unmodeled": "When using Basic ATK or Skill, restores all allies' HP by 2%/2.5%/3%/3.5%/4% of their respective Max HP (healing)."
+  },
+  {
+    "lightCone": "Time Waits for No One",
+    "effects": [
+      { "stat": "HP_PERCENT", "values": [0.18, 0.21, 0.24, 0.27, 0.3], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "OUTGOING_HEALING", "values": [0.12, 0.14, 0.16, 0.18, 0.2], "condition": "ALWAYS", "target": "WEARER" }
+    ],
+    "unmodeled": "Records Outgoing Healing; when any ally attacks, a random attacked enemy takes Additional DMG equal to 36%/42%/48%/54%/60% of the recorded value, once per turn (extra damage instance)."
+  },
+  {
+    "lightCone": "Echoes of the Coffin",
+    "effects": [
+      { "stat": "ATK_PERCENT", "values": [0.24, 0.28, 0.32, 0.36, 0.4], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "SPEED_FLAT", "values": [12, 14, 16, 18, 20], "condition": "CONDITIONAL", "target": "ALL_ALLIES", "note": "After the wearer uses their Ultimate, for 1 turn." }
+    ],
+    "unmodeled": "After attacking, regenerates 3/3.5/4/4.5/5 Energy per different enemy hit, up to 3 times per attack (flat Energy)."
+  },
+  {
+    "lightCone": "Hey, Over Here",
+    "effects": [
+      { "stat": "HP_PERCENT", "values": [0.08, 0.09, 0.1, 0.11, 0.12], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "OUTGOING_HEALING", "values": [0.16, 0.19, 0.22, 0.25, 0.28], "condition": "CONDITIONAL", "target": "WEARER", "note": "When the wearer uses Skill, for 2 turns." }
+    ]
+  },
+  {
+    "lightCone": "Night of Fright",
+    "effects": [
+      { "stat": "ENERGY_REGEN_RATE", "values": [0.12, 0.14, 0.16, 0.18, 0.2], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "ATK_PERCENT", "values": [0.12, 0.14, 0.16, 0.18, 0.2], "condition": "CONDITIONAL", "target": "OTHER_ALLY", "note": "Healed ally: 2.4%/2.8%/3.2%/3.6%/4% per stack, max 5 stacks, for 2 turns." }
+    ],
+    "unmodeled": "When any ally uses their Ultimate, heals the ally with the lowest HP percentage by 10%/11%/12%/13%/14% of their Max HP (healing)."
+  },
+  {
+    "lightCone": "What Is Real?",
+    "effects": [
+      { "stat": "BREAK_EFFECT", "values": [0.24, 0.3, 0.36, 0.42, 0.48], "condition": "ALWAYS", "target": "WEARER" }
+    ],
+    "unmodeled": "Basic ATKs restore 2%/2.5%/3%/3.5%/4% of Max HP plus 800 HP for the wearer (healing)."
+  },
+  {
+    "lightCone": "Scent Alone Stays True",
+    "effects": [
+      { "stat": "BREAK_EFFECT", "values": [0.6, 0.7, 0.8, 0.9, 1], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "VULNERABILITY", "values": [0.1, 0.12, 0.14, 0.16, 0.18], "condition": "CONDITIONAL", "target": "ENEMIES", "note": "\"Woefree\" after the wearer uses Ultimate on the targets, for 2 turns." },
+      { "stat": "VULNERABILITY", "values": [0.08, 0.1, 0.12, 0.14, 0.16], "condition": "CONDITIONAL", "target": "ENEMIES", "note": "Additional \"Woefree\" boost if the wearer's current Break Effect is 150% or higher." }
+    ]
+  },
+  {
+    "lightCone": "Dream's Montage",
+    "effects": [
+      { "stat": "SPEED_PERCENT", "values": [0.08, 0.09, 0.1, 0.11, 0.12], "condition": "ALWAYS", "target": "WEARER" }
+    ],
+    "unmodeled": "After attacking Weakness Broken enemies, regenerates 3/3.5/4/4.5/5 Energy, up to 2 times per turn (flat Energy)."
+  },
+  {
+    "lightCone": "Unto Tomorrow's Morrow",
+    "effects": [
+      { "stat": "OUTGOING_HEALING", "values": [0.12, 0.15, 0.18, 0.21, 0.24], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "DMG_BONUS", "values": [0.12, 0.14, 0.16, 0.18, 0.2], "condition": "CONDITIONAL", "target": "ALL_ALLIES", "note": "Each ally whose current HP percentage is 50% or higher." }
+    ]
+  }
+]

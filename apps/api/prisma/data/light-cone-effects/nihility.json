@@ -1,0 +1,165 @@
+[
+  {
+    "lightCone": "Hidden Shadow",
+    "effects": [],
+    "unmodeled": "After using Skill, the next Basic ATK deals Additional DMG equal to 60%/75%/90%/105%/120% of ATK."
+  },
+  {
+    "lightCone": "Loop",
+    "effects": [
+      { "stat": "DMG_BONUS", "values": [0.24, 0.3, 0.36, 0.42, 0.48], "condition": "CONDITIONAL", "target": "WEARER", "note": "Against Slowed enemies." }
+    ]
+  },
+  {
+    "lightCone": "Void",
+    "effects": [
+      { "stat": "EFFECT_HIT_RATE", "values": [0.2, 0.25, 0.3, 0.35, 0.4], "condition": "CONDITIONAL", "target": "WEARER", "note": "For 3 turns at the start of battle." }
+    ]
+  },
+  {
+    "lightCone": "Eyes of the Prey",
+    "effects": [
+      { "stat": "EFFECT_HIT_RATE", "values": [0.2, 0.25, 0.3, 0.35, 0.4], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "DOT_BONUS", "values": [0.24, 0.3, 0.36, 0.42, 0.48], "condition": "ALWAYS", "target": "WEARER" }
+    ]
+  },
+  {
+    "lightCone": "Fermata",
+    "effects": [
+      { "stat": "BREAK_EFFECT", "values": [0.16, 0.2, 0.24, 0.28, 0.32], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "DMG_BONUS", "values": [0.16, 0.2, 0.24, 0.28, 0.32], "condition": "CONDITIONAL", "target": "WEARER", "note": "Against enemies afflicted with Shock or Wind Shear; also applies to DoT." }
+    ]
+  },
+  {
+    "lightCone": "Good Night and Sleep Well",
+    "effects": [
+      { "stat": "DMG_BONUS", "values": [0.36, 0.45, 0.54, 0.63, 0.72], "condition": "CONDITIONAL", "target": "WEARER", "note": "12%/15%/18%/21%/24% per debuff on the target enemy, max 3 stacks; also applies to DoT." }
+    ]
+  },
+  {
+    "lightCone": "Resolution Shines As Pearls of Sweat",
+    "effects": [
+      { "stat": "DEF_REDUCTION", "values": [0.12, 0.13, 0.14, 0.15, 0.16], "condition": "CONDITIONAL", "target": "ENEMIES", "note": "Ensnare: on hit, 60%/70%/80%/90%/100% base chance if the enemy is not already Ensnared; lasts 1 turn." }
+    ]
+  },
+  {
+    "lightCone": "We Will Meet Again",
+    "effects": [],
+    "unmodeled": "After Basic ATK or Skill, deals 48%/60%/72%/84%/96% of ATK as additional DMG to a random attacked enemy."
+  },
+  {
+    "lightCone": "In the Name of the World",
+    "effects": [
+      { "stat": "DMG_BONUS", "values": [0.24, 0.28, 0.32, 0.36, 0.4], "condition": "CONDITIONAL", "target": "WEARER", "note": "Against debuffed enemies." },
+      { "stat": "EFFECT_HIT_RATE", "values": [0.18, 0.21, 0.24, 0.27, 0.3], "condition": "CONDITIONAL", "target": "WEARER", "note": "Skill attacks only." },
+      { "stat": "ATK_PERCENT", "values": [0.24, 0.28, 0.32, 0.36, 0.4], "condition": "CONDITIONAL", "target": "WEARER", "note": "Skill attacks only." }
+    ]
+  },
+  {
+    "lightCone": "Before the Tutorial Mission Starts",
+    "effects": [
+      { "stat": "EFFECT_HIT_RATE", "values": [0.2, 0.25, 0.3, 0.35, 0.4], "condition": "ALWAYS", "target": "WEARER" }
+    ],
+    "unmodeled": "When attacking enemies with reduced DEF, regenerates 4/5/6/7/8 Energy."
+  },
+  {
+    "lightCone": "Incessant Rain",
+    "effects": [
+      { "stat": "EFFECT_HIT_RATE", "values": [0.24, 0.28, 0.32, 0.36, 0.4], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "CRIT_RATE", "values": [0.12, 0.14, 0.16, 0.18, 0.2], "condition": "CONDITIONAL", "target": "WEARER", "note": "When dealing DMG to an enemy with 3 or more debuffs." },
+      { "stat": "VULNERABILITY", "values": [0.12, 0.14, 0.16, 0.18, 0.2], "condition": "CONDITIONAL", "target": "ENEMIES", "note": "Aether Code: implanted after Basic ATK, Skill, or Ultimate on a random hit target without it; lasts 1 turn." }
+    ]
+  },
+  {
+    "lightCone": "Patience Is All You Need",
+    "effects": [
+      { "stat": "DMG_BONUS", "values": [0.24, 0.28, 0.32, 0.36, 0.4], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "SPEED_PERCENT", "values": [0.144, 0.168, 0.192, 0.216, 0.24], "condition": "CONDITIONAL", "target": "WEARER", "note": "4.8%/5.6%/6.4%/7.2%/8% per stack after every attack, max 3 stacks." }
+    ],
+    "unmodeled": "Erode: on hit, enemies count as Shocked and take Lightning DoT equal to 60%/70%/80%/90%/100% of the wearer's ATK for 1 turn."
+  },
+  {
+    "lightCone": "Solitary Healing",
+    "effects": [
+      { "stat": "BREAK_EFFECT", "values": [0.2, 0.25, 0.3, 0.35, 0.4], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "DOT_BONUS", "values": [0.24, 0.3, 0.36, 0.42, 0.48], "condition": "CONDITIONAL", "target": "WEARER", "note": "For 2 turns after using Ultimate." }
+    ],
+    "unmodeled": "Defeating a target suffering from the wearer's DoT regenerates 4/4.5/5/5.5/6 Energy."
+  },
+  {
+    "lightCone": "It's Showtime",
+    "effects": [
+      { "stat": "DMG_BONUS", "values": [0.18, 0.21, 0.24, 0.27, 0.3], "condition": "CONDITIONAL", "target": "WEARER", "note": "Trick: 6%/7%/8%/9%/10% per stack, max 3 stacks; gained when inflicting a debuff, lasts 1 turn." },
+      { "stat": "ATK_PERCENT", "values": [0.2, 0.24, 0.28, 0.32, 0.36], "condition": "CONDITIONAL", "target": "WEARER", "note": "When the wearer's Effect Hit Rate is >= 80%." }
+    ]
+  },
+  {
+    "lightCone": "Reforged Remembrance",
+    "effects": [
+      { "stat": "EFFECT_HIT_RATE", "values": [0.4, 0.45, 0.5, 0.55, 0.6], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "ATK_PERCENT", "values": [0.2, 0.24, 0.28, 0.32, 0.36], "condition": "CONDITIONAL", "target": "WEARER", "note": "Prophet: 5%/6%/7%/8%/9% per stack, max 4 stacks (one per DoT type: Wind Shear, Burn, Shock, Bleed)." },
+      { "stat": "DEF_IGNORE", "values": [0.288, 0.316, 0.344, 0.372, 0.4], "condition": "CONDITIONAL", "target": "WEARER", "note": "DoT only. Prophet: 7.2%/7.9%/8.6%/9.3%/10% per stack, max 4 stacks." }
+    ]
+  },
+  {
+    "lightCone": "Along the Passing Shore",
+    "effects": [
+      { "stat": "CRIT_DAMAGE", "values": [0.36, 0.42, 0.48, 0.54, 0.6], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "DMG_BONUS", "values": [0.24, 0.28, 0.32, 0.36, 0.4], "condition": "CONDITIONAL", "target": "WEARER", "note": "Against targets afflicted with Mirage Fizzle (inflicted on hit, lasts 1 turn)." },
+      { "stat": "DMG_BONUS", "values": [0.24, 0.28, 0.32, 0.36, 0.4], "condition": "CONDITIONAL", "target": "WEARER", "note": "Ultimate DMG, additional to the Mirage Fizzle bonus." }
+    ]
+  },
+  {
+    "lightCone": "Boundless Choreo",
+    "effects": [
+      { "stat": "CRIT_RATE", "values": [0.08, 0.1, 0.12, 0.14, 0.16], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "CRIT_DAMAGE", "values": [0.24, 0.3, 0.36, 0.42, 0.48], "condition": "CONDITIONAL", "target": "WEARER", "note": "Against enemies that are DEF reduced or Slowed." }
+    ]
+  },
+  {
+    "lightCone": "Those Many Springs",
+    "effects": [
+      { "stat": "EFFECT_HIT_RATE", "values": [0.6, 0.7, 0.8, 0.9, 1], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "VULNERABILITY", "values": [0.1, 0.12, 0.14, 0.16, 0.18], "condition": "CONDITIONAL", "target": "ENEMIES", "note": "Unarmored: 60% base chance after Basic ATK, Skill, or Ultimate; lasts 2 turns." },
+      { "stat": "VULNERABILITY", "values": [0.14, 0.16, 0.18, 0.2, 0.22], "condition": "CONDITIONAL", "target": "ENEMIES", "note": "Cornered: additional; 60% base chance to upgrade Unarmored when the target has the wearer's DoT; lasts 2 turns." }
+    ]
+  },
+  {
+    "lightCone": "Long Road Leads Home",
+    "effects": [
+      { "stat": "BREAK_EFFECT", "values": [0.6, 0.7, 0.8, 0.9, 1], "condition": "ALWAYS", "target": "WEARER" }
+    ],
+    "unmodeled": "Charring: when an enemy's Weakness is broken, it takes 18%/21%/24%/27%/30% increased Break DMG for 2 turns, stacking 2 times."
+  },
+  {
+    "lightCone": "Lies Dance on the Breeze",
+    "effects": [
+      { "stat": "SPEED_PERCENT", "values": [0.18, 0.21, 0.24, 0.27, 0.3], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "DEF_REDUCTION", "values": [0.16, 0.18, 0.2, 0.22, 0.24], "condition": "CONDITIONAL", "target": "ENEMIES", "note": "Bamboozle: 120% base chance on every enemy after the wearer attacks; lasts 2 turns." },
+      { "stat": "DEF_REDUCTION", "values": [0.08, 0.09, 0.1, 0.11, 0.12], "condition": "CONDITIONAL", "target": "ENEMIES", "note": "Theft: when the wearer's SPD is >= 170, 120% base chance on every enemy after attacking; lasts 2 turns." }
+    ]
+  },
+  {
+    "lightCone": "Holiday Thermae Escapade",
+    "effects": [
+      { "stat": "DMG_BONUS", "values": [0.16, 0.2, 0.24, 0.28, 0.32], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "VULNERABILITY", "values": [0.1, 0.11, 0.13, 0.14, 0.16], "condition": "CONDITIONAL", "target": "ENEMIES", "note": "After the wearer attacks, 100% base chance on the attacked target; lasts 2 turns." }
+    ]
+  },
+  {
+    "lightCone": "Why Does the Ocean Sing",
+    "effects": [
+      { "stat": "EFFECT_HIT_RATE", "values": [0.4, 0.45, 0.5, 0.55, 0.6], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "DOT_BONUS", "values": [0.3, 0.378, 0.45, 0.522, 0.6], "condition": "CONDITIONAL", "target": "ENEMIES", "note": "Enthrallment: target's received DoT increases by 5%/6.3%/7.5%/8.7%/10% per debuff applied by the wearer, max 6 stacks." },
+      { "stat": "SPEED_PERCENT", "values": [0.1, 0.125, 0.15, 0.175, 0.2], "condition": "CONDITIONAL", "target": "ALL_ALLIES", "note": "Ally attacking an Enthralled target; lasts 3 turns." }
+    ],
+    "unmodeled": "Enthrallment is entered with 80% base chance when the wearer inflicts a debuff, lasts 3 turns, and is removed when the wearer is knocked down."
+  },
+  {
+    "lightCone": "Never Forget Her Flame",
+    "effects": [
+      { "stat": "BREAK_EFFECT", "values": [0.6, 0.75, 0.9, 1.05, 1.2], "condition": "ALWAYS", "target": "WEARER" }
+    ],
+    "unmodeled": "On entering combat, Break DMG dealt by the wearer and one teammate increases by 32%/42%/52%/62%/72%. Applying Weakness to an enemy recovers 1 Skill Point (once, resets on Ultimate)."
+  }
+]

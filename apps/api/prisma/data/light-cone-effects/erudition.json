@@ -1,0 +1,141 @@
+[
+  {
+    "lightCone": "Data Bank",
+    "effects": [
+      { "stat": "DMG_BONUS", "values": [0.28, 0.35, 0.42, 0.49, 0.56], "condition": "CONDITIONAL", "target": "WEARER", "note": "Ultimate DMG." }
+    ]
+  },
+  {
+    "lightCone": "Passkey",
+    "effects": [],
+    "unmodeled": "After using Skill, regenerates 8/9/10/11/12 Energy, once per turn."
+  },
+  {
+    "lightCone": "The Birth of the Self",
+    "effects": [
+      { "stat": "DMG_BONUS", "values": [0.24, 0.3, 0.36, 0.42, 0.48], "condition": "CONDITIONAL", "target": "WEARER", "note": "Follow-up attack DMG." },
+      { "stat": "DMG_BONUS", "values": [0.24, 0.3, 0.36, 0.42, 0.48], "condition": "CONDITIONAL", "target": "WEARER", "note": "Extra follow-up attack DMG against enemies with HP below 50%." }
+    ]
+  },
+  {
+    "lightCone": "Make the World Clamor",
+    "effects": [
+      { "stat": "DMG_BONUS", "values": [0.32, 0.4, 0.48, 0.56, 0.64], "condition": "CONDITIONAL", "target": "WEARER", "note": "Ultimate DMG." }
+    ],
+    "unmodeled": "Regenerates 20/23/26/29/32 Energy upon entering battle."
+  },
+  {
+    "lightCone": "The Seriousness of Breakfast",
+    "effects": [
+      { "stat": "DMG_BONUS", "values": [0.12, 0.15, 0.18, 0.21, 0.24], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "ATK_PERCENT", "values": [0.12, 0.15, 0.18, 0.21, 0.24], "condition": "CONDITIONAL", "target": "WEARER", "note": "4%/5%/6%/7%/8% per defeated enemy, max 3 stacks." }
+    ]
+  },
+  {
+    "lightCone": "Today Is Another Peaceful Day",
+    "effects": [],
+    "unmodeled": "After entering battle, increases the wearer's DMG by 0.2%/0.25%/0.3%/0.35%/0.4% per point of Max Energy, up to 160 Energy (depends on the wearer's Max Energy)."
+  },
+  {
+    "lightCone": "Night on the Milky Way",
+    "effects": [
+      { "stat": "ATK_PERCENT", "values": [0.45, 0.525, 0.6, 0.675, 0.75], "condition": "CONDITIONAL", "target": "WEARER", "note": "9%/10.5%/12%/13.5%/15% per enemy on the field, max 5 stacks." },
+      { "stat": "DMG_BONUS", "values": [0.3, 0.35, 0.4, 0.45, 0.5], "condition": "CONDITIONAL", "target": "WEARER", "note": "For 1 turn after an enemy is inflicted with Weakness Break." }
+    ]
+  },
+  {
+    "lightCone": "Before Dawn",
+    "effects": [
+      { "stat": "CRIT_DAMAGE", "values": [0.36, 0.42, 0.48, 0.54, 0.6], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "DMG_BONUS", "values": [0.18, 0.21, 0.24, 0.27, 0.3], "condition": "CONDITIONAL", "target": "WEARER", "note": "Skill and Ultimate DMG." },
+      { "stat": "DMG_BONUS", "values": [0.48, 0.56, 0.64, 0.72, 0.8], "condition": "CONDITIONAL", "target": "WEARER", "note": "Follow-up attack DMG, consuming Somnus Corpus gained after using Skill or Ultimate." }
+    ]
+  },
+  {
+    "lightCone": "Geniuses' Repose",
+    "effects": [
+      { "stat": "ATK_PERCENT", "values": [0.16, 0.2, 0.24, 0.28, 0.32], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "CRIT_DAMAGE", "values": [0.24, 0.3, 0.36, 0.42, 0.48], "condition": "CONDITIONAL", "target": "WEARER", "note": "For 3 turns after the wearer defeats an enemy." }
+    ]
+  },
+  {
+    "lightCone": "Sagacity",
+    "effects": [
+      { "stat": "ATK_PERCENT", "values": [0.24, 0.3, 0.36, 0.42, 0.48], "condition": "CONDITIONAL", "target": "WEARER", "note": "For 2 turns after using Ultimate." }
+    ]
+  },
+  {
+    "lightCone": "An Instant Before A Gaze",
+    "effects": [
+      { "stat": "CRIT_DAMAGE", "values": [0.36, 0.42, 0.48, 0.54, 0.6], "condition": "ALWAYS", "target": "WEARER" }
+    ],
+    "unmodeled": "When using Ultimate, Ultimate DMG increases by 0.36%/0.42%/0.48%/0.54%/0.6% per point of Max Energy, up to 180 Energy (depends on the wearer's Max Energy)."
+  },
+  {
+    "lightCone": "The Day The Cosmos Fell",
+    "effects": [
+      { "stat": "ATK_PERCENT", "values": [0.16, 0.18, 0.2, 0.22, 0.24], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "CRIT_DAMAGE", "values": [0.2, 0.25, 0.3, 0.35, 0.4], "condition": "CONDITIONAL", "target": "WEARER", "note": "For 2 turns after an attack hits at least 2 enemies with a corresponding Weakness." }
+    ]
+  },
+  {
+    "lightCone": "After the Charmony Fall",
+    "effects": [
+      { "stat": "BREAK_EFFECT", "values": [0.28, 0.35, 0.42, 0.49, 0.56], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "SPEED_FLAT", "values": [8, 10, 12, 14, 16], "condition": "CONDITIONAL", "target": "WEARER", "note": "For 2 turns after using Ultimate." }
+    ]
+  },
+  {
+    "lightCone": "Eternal Calculus",
+    "effects": [
+      { "stat": "ATK_PERCENT", "values": [0.08, 0.09, 0.1, 0.11, 0.12], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "ATK_PERCENT", "values": [0.2, 0.25, 0.3, 0.35, 0.4], "condition": "CONDITIONAL", "target": "WEARER", "note": "4%/5%/6%/7%/8% per enemy hit by the last attack, max 5 stacks, until the next attack." },
+      { "stat": "SPEED_PERCENT", "values": [0.08, 0.1, 0.12, 0.14, 0.16], "condition": "CONDITIONAL", "target": "WEARER", "note": "For 1 turn after an attack hits 3 or more enemies." }
+    ]
+  },
+  {
+    "lightCone": "Yet Hope Is Priceless",
+    "effects": [
+      { "stat": "CRIT_RATE", "values": [0.16, 0.19, 0.22, 0.25, 0.28], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "DMG_BONUS", "values": [0.48, 0.56, 0.64, 0.72, 0.8], "condition": "CONDITIONAL", "target": "WEARER", "note": "Follow-up attack DMG: 12%/14%/16%/18%/20% per 20% CRIT DMG above 120%, max 4 stacks." },
+      { "stat": "DEF_IGNORE", "values": [0.2, 0.24, 0.28, 0.32, 0.36], "condition": "CONDITIONAL", "target": "WEARER", "note": "Ultimate and follow-up attack DMG, for 2 turns at battle start or after using Basic ATK." }
+    ]
+  },
+  {
+    "lightCone": "Ninjutsu Inscription: Dazzling Evilbreaker",
+    "effects": [
+      { "stat": "BREAK_EFFECT", "values": [0.6, 0.7, 0.8, 0.9, 1], "condition": "ALWAYS", "target": "WEARER" }
+    ],
+    "unmodeled": "Regenerates 30/32.5/35/37.5/40 Energy when entering battle. After Ultimate gains Raiton; after 2 Basic ATKs, advances the wearer's action by 50%/55%/60%/65%/70% and removes Raiton."
+  },
+  {
+    "lightCone": "Into the Unreachable Veil",
+    "effects": [
+      { "stat": "CRIT_RATE", "values": [0.12, 0.14, 0.16, 0.18, 0.2], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "DMG_BONUS", "values": [0.6, 0.7, 0.8, 0.9, 1], "condition": "CONDITIONAL", "target": "WEARER", "note": "Skill and Ultimate DMG, for 3 turns after using Ultimate." }
+    ],
+    "unmodeled": "After using an Ultimate that consumed 140 or more Energy, recovers 1 Skill Point."
+  },
+  {
+    "lightCone": "The Great Cosmic Enterprise",
+    "effects": [
+      { "stat": "ATK_PERCENT", "values": [0.08, 0.1, 0.12, 0.14, 0.16], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "DMG_BONUS", "values": [0.28, 0.35, 0.42, 0.49, 0.56], "condition": "CONDITIONAL", "target": "WEARER", "note": "4%/5%/6%/7%/8% per different Weakness Type of the enemy target, max 7 Weakness Types." }
+    ]
+  },
+  {
+    "lightCone": "Life Should Be Cast to Flames",
+    "effects": [
+      { "stat": "DMG_BONUS", "values": [0.6, 0.7, 0.8, 0.9, 1], "condition": "CONDITIONAL", "target": "WEARER", "note": "Against enemies with a Weakness implanted by the wearer." },
+      { "stat": "DEF_REDUCTION", "values": [0.12, 0.15, 0.18, 0.21, 0.24], "condition": "CONDITIONAL", "target": "ENEMIES", "note": "For 2 turns on enemies attacked by the wearer; same-type effects cannot stack." }
+    ],
+    "unmodeled": "Regenerates 10 Energy when the wearer's turn starts."
+  },
+  {
+    "lightCone": "A Dream Scented in Wheat",
+    "effects": [
+      { "stat": "CRIT_RATE", "values": [0.12, 0.14, 0.16, 0.18, 0.2], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "DMG_BONUS", "values": [0.24, 0.28, 0.32, 0.36, 0.4], "condition": "CONDITIONAL", "target": "WEARER", "note": "Ultimate and follow-up attack DMG." }
+    ]
+  }
+]

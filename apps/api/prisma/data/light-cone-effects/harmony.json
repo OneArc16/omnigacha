@@ -1,0 +1,140 @@
+[
+  {
+    "lightCone": "Chorus",
+    "effects": [
+      { "stat": "ATK_PERCENT", "values": [0.08, 0.09, 0.1, 0.11, 0.12], "condition": "ALWAYS", "target": "ALL_ALLIES", "note": "From battle entry; effects of the same type cannot stack." }
+    ]
+  },
+  {
+    "lightCone": "Mediation",
+    "effects": [
+      { "stat": "SPEED_FLAT", "values": [12, 14, 16, 18, 20], "condition": "CONDITIONAL", "target": "ALL_ALLIES", "note": "For 1 turn upon battle entry." }
+    ]
+  },
+  {
+    "lightCone": "Meshing Cogs",
+    "effects": [],
+    "unmodeled": "After attacking or getting hit, regenerates 4/5/6/7/8 Energy, once per turn."
+  },
+  {
+    "lightCone": "Carve the Moon, Weave the Clouds",
+    "effects": [
+      { "stat": "ATK_PERCENT", "values": [0.1, 0.125, 0.15, 0.175, 0.2], "condition": "CONDITIONAL", "target": "ALL_ALLIES", "note": "Random effect at battle start and each wearer turn start; only one of ATK, CRIT DMG or Energy Regeneration Rate is active at a time." },
+      { "stat": "CRIT_DAMAGE", "values": [0.12, 0.15, 0.18, 0.21, 0.24], "condition": "CONDITIONAL", "target": "ALL_ALLIES", "note": "Random effect at battle start and each wearer turn start; only one of ATK, CRIT DMG or Energy Regeneration Rate is active at a time." },
+      { "stat": "ENERGY_REGEN_RATE", "values": [0.06, 0.075, 0.09, 0.105, 0.12], "condition": "CONDITIONAL", "target": "ALL_ALLIES", "note": "Random effect at battle start and each wearer turn start; only one of ATK, CRIT DMG or Energy Regeneration Rate is active at a time." }
+    ],
+    "unmodeled": "The applied effect cannot repeat the previous one and is removed when the wearer is knocked down."
+  },
+  {
+    "lightCone": "Dance! Dance! Dance!",
+    "effects": [],
+    "unmodeled": "When using Ultimate, advances all allies' actions by 16%/18%/20%/22%/24%."
+  },
+  {
+    "lightCone": "Memories of the Past",
+    "effects": [
+      { "stat": "BREAK_EFFECT", "values": [0.28, 0.35, 0.42, 0.49, 0.56], "condition": "ALWAYS", "target": "WEARER" }
+    ],
+    "unmodeled": "When attacking, regenerates 4/5/6/7/8 Energy, once per turn."
+  },
+  {
+    "lightCone": "Past and Future",
+    "effects": [
+      { "stat": "DMG_BONUS", "values": [0.16, 0.2, 0.24, 0.28, 0.32], "condition": "CONDITIONAL", "target": "OTHER_ALLY", "note": "Next ally taking action (except the wearer) after the wearer uses Skill, for 1 turn." }
+    ]
+  },
+  {
+    "lightCone": "Planetary Rendezvous",
+    "effects": [
+      { "stat": "DMG_BONUS", "values": [0.12, 0.15, 0.18, 0.21, 0.24], "condition": "CONDITIONAL", "target": "ALL_ALLIES", "note": "Allies that deal the same DMG Type as the wearer, from battle entry." }
+    ]
+  },
+  {
+    "lightCone": "But the Battle Isn't Over",
+    "effects": [
+      { "stat": "ENERGY_REGEN_RATE", "values": [0.1, 0.12, 0.14, 0.16, 0.18], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "DMG_BONUS", "values": [0.3, 0.35, 0.4, 0.45, 0.5], "condition": "CONDITIONAL", "target": "OTHER_ALLY", "note": "Next ally taking action (except the wearer) after the wearer uses Skill, for 1 turn." }
+    ],
+    "unmodeled": "Regenerates 1 Skill Point when the wearer uses Ultimate on an ally, once every 2 Ultimates."
+  },
+  {
+    "lightCone": "Past Self in Mirror",
+    "effects": [
+      { "stat": "BREAK_EFFECT", "values": [0.6, 0.7, 0.8, 0.9, 1], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "DMG_BONUS", "values": [0.24, 0.28, 0.32, 0.36, 0.4], "condition": "CONDITIONAL", "target": "ALL_ALLIES", "note": "For 3 turns after the wearer uses Ultimate; effects of the same type cannot stack." }
+    ],
+    "unmodeled": "After Ultimate, recovers 1 Skill Point if the wearer's Break Effect is at least 150%. At the start of each wave, regenerates 10/12.5/15/17.5/20 Energy for all allies."
+  },
+  {
+    "lightCone": "Dreamville Adventure",
+    "effects": [
+      { "stat": "DMG_BONUS", "values": [0.12, 0.14, 0.16, 0.18, 0.2], "condition": "CONDITIONAL", "target": "ALL_ALLIES", "note": "Childishness: DMG of the ability type (Basic ATK, Skill or Ultimate) the wearer used most recently; cannot stack." }
+    ]
+  },
+  {
+    "lightCone": "Earthly Escapade",
+    "effects": [
+      { "stat": "CRIT_DAMAGE", "values": [0.32, 0.39, 0.46, 0.52, 0.6], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "CRIT_RATE", "values": [0.1, 0.11, 0.12, 0.13, 0.14], "condition": "CONDITIONAL", "target": "OTHER_ALLY", "note": "The wearer's allies, while the wearer has Mask (3 turns at battle start, 4 turns after 4 Radiant Flame stacks)." },
+      { "stat": "CRIT_DAMAGE", "values": [0.28, 0.35, 0.42, 0.49, 0.56], "condition": "CONDITIONAL", "target": "OTHER_ALLY", "note": "The wearer's allies, while the wearer has Mask (3 turns at battle start, 4 turns after 4 Radiant Flame stacks)." }
+    ],
+    "unmodeled": "Gains 1 Radiant Flame stack per Skill Point the wearer recovers; at 4 stacks, removes them and gains Mask for 4 turns."
+  },
+  {
+    "lightCone": "For Tomorrow's Journey",
+    "effects": [
+      { "stat": "ATK_PERCENT", "values": [0.16, 0.2, 0.24, 0.28, 0.32], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "DMG_BONUS", "values": [0.18, 0.21, 0.24, 0.27, 0.3], "condition": "CONDITIONAL", "target": "WEARER", "note": "For 1 turn after using Ultimate." }
+    ]
+  },
+  {
+    "lightCone": "Flowing Nightglow",
+    "effects": [
+      { "stat": "ENERGY_REGEN_RATE", "values": [0.15, 0.175, 0.2, 0.225, 0.25], "condition": "CONDITIONAL", "target": "WEARER", "note": "Cantillation: 3%/3.5%/4%/4.5%/5% per stack, max 5 stacks, gained when any ally attacks; removed on Ultimate." },
+      { "stat": "ATK_PERCENT", "values": [0.48, 0.6, 0.72, 0.84, 0.96], "condition": "CONDITIONAL", "target": "WEARER", "note": "Cadenza: for 1 turn after using Ultimate." },
+      { "stat": "DMG_BONUS", "values": [0.24, 0.28, 0.32, 0.36, 0.4], "condition": "CONDITIONAL", "target": "ALL_ALLIES", "note": "Cadenza: for 1 turn after the wearer uses Ultimate." }
+    ]
+  },
+  {
+    "lightCone": "Poised to Bloom",
+    "effects": [
+      { "stat": "ATK_PERCENT", "values": [0.16, 0.2, 0.24, 0.28, 0.32], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "CRIT_DAMAGE", "values": [0.16, 0.2, 0.24, 0.28, 0.32], "condition": "CONDITIONAL", "target": "ALL_ALLIES", "note": "Characters that share a Path with at least one other character, from battle entry; cannot stack." }
+    ]
+  },
+  {
+    "lightCone": "A Grounded Ascent",
+    "effects": [
+      { "stat": "DMG_BONUS", "values": [0.45, 0.5175, 0.585, 0.6525, 0.72], "condition": "CONDITIONAL", "target": "OTHER_ALLY", "note": "Hymn on the ally targeted by the wearer's Skill or Ultimate: 15%/17.25%/19.5%/21.75%/24% per stack, max 3 stacks, for 3 turns." }
+    ],
+    "unmodeled": "After using Skill or Ultimate on one ally, regenerates 6/6.5/7/7.5/8 Energy. Every 2 such uses recovers 1 Skill Point."
+  },
+  {
+    "lightCone": "If Time Were a Flower",
+    "effects": [
+      { "stat": "CRIT_DAMAGE", "values": [0.36, 0.42, 0.48, 0.54, 0.6], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "CRIT_DAMAGE", "values": [0.48, 0.6, 0.72, 0.84, 0.96], "condition": "CONDITIONAL", "target": "ALL_ALLIES", "note": "While the wearer has Presage (2 turns at battle entry or after the wearer's follow-up attack)." }
+    ],
+    "unmodeled": "Regenerates 12 Energy after a follow-up attack and 21 Energy when entering battle."
+  },
+  {
+    "lightCone": "In Pursuit of the Wind",
+    "effects": [],
+    "unmodeled": "After entering battle, increases all allies' Break DMG by 16%/18%/20%/22%/24%; abilities of the same type cannot stack."
+  },
+  {
+    "lightCone": "The Forever Victual",
+    "effects": [
+      { "stat": "ATK_PERCENT", "values": [0.16, 0.2, 0.24, 0.28, 0.32], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "ATK_PERCENT", "values": [0.24, 0.3, 0.36, 0.42, 0.48], "condition": "CONDITIONAL", "target": "WEARER", "note": "8%/10%/12%/14%/16% per stack after using Skill, max 3 stacks." }
+    ]
+  },
+  {
+    "lightCone": "Epoch Etched in Golden Blood",
+    "effects": [
+      { "stat": "ATK_PERCENT", "values": [0.64, 0.8, 0.96, 1.12, 1.28], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "DMG_BONUS", "values": [0.54, 0.675, 0.81, 0.945, 1.08], "condition": "CONDITIONAL", "target": "OTHER_ALLY", "note": "Skill DMG of the ally targeted by the wearer's Skill, for 3 turns." }
+    ],
+    "unmodeled": "After using Ultimate to attack, recovers 1 Skill Point."
+  }
+]

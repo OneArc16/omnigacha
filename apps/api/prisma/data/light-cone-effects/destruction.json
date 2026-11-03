@@ -1,0 +1,162 @@
+[
+  {
+    "lightCone": "Collapsing Sky",
+    "effects": [
+      { "stat": "DMG_BONUS", "values": [0.2, 0.25, 0.3, 0.35, 0.4], "condition": "CONDITIONAL", "target": "WEARER", "note": "Basic ATK and Skill DMG." }
+    ]
+  },
+  {
+    "lightCone": "Shattered Home",
+    "effects": [
+      { "stat": "DMG_BONUS", "values": [0.2, 0.25, 0.3, 0.35, 0.4], "condition": "CONDITIONAL", "target": "WEARER", "note": "Against enemies whose HP is above 50%." }
+    ]
+  },
+  {
+    "lightCone": "The Moles Welcome You",
+    "effects": [
+      { "stat": "ATK_PERCENT", "values": [0.12, 0.15, 0.18, 0.21, 0.24], "condition": "CONDITIONAL", "target": "WEARER", "note": "Mischievous: 12%/15%/18%/21%/24% per stack, gained when attacking with Basic ATK, Skill or Ultimate. Max stacks not stated in the passive text; value is one stack." }
+    ]
+  },
+  {
+    "lightCone": "A Secret Vow",
+    "effects": [
+      { "stat": "DMG_BONUS", "values": [0.2, 0.25, 0.3, 0.35, 0.4], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "DMG_BONUS", "values": [0.2, 0.25, 0.3, 0.35, 0.4], "condition": "CONDITIONAL", "target": "WEARER", "note": "Against enemies whose current HP% is equal to or higher than the wearer's current HP%." }
+    ]
+  },
+  {
+    "lightCone": "Woof! Walk Time!",
+    "effects": [
+      { "stat": "ATK_PERCENT", "values": [0.1, 0.125, 0.15, 0.175, 0.2], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "DMG_BONUS", "values": [0.16, 0.2, 0.24, 0.28, 0.32], "condition": "CONDITIONAL", "target": "WEARER", "note": "Against enemies afflicted with Burn or Bleed; also applies to DoT." }
+    ]
+  },
+  {
+    "lightCone": "Nowhere to Run",
+    "effects": [
+      { "stat": "ATK_PERCENT", "values": [0.24, 0.3, 0.36, 0.42, 0.48], "condition": "ALWAYS", "target": "WEARER" }
+    ],
+    "unmodeled": "On defeating an enemy, restores HP equal to 12%/15%/18%/21%/24% of the wearer's ATK."
+  },
+  {
+    "lightCone": "Something Irreplaceable",
+    "effects": [
+      { "stat": "ATK_PERCENT", "values": [0.24, 0.28, 0.32, 0.36, 0.4], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "DMG_BONUS", "values": [0.24, 0.28, 0.32, 0.36, 0.4], "condition": "CONDITIONAL", "target": "WEARER", "note": "After defeating an enemy or being hit, until the end of the wearer's next turn; triggers once per turn." }
+    ],
+    "unmodeled": "When defeating an enemy or being hit, restores HP equal to 8%/9%/10%/11%/12% of the wearer's ATK."
+  },
+  {
+    "lightCone": "On the Fall of an Aeon",
+    "effects": [
+      { "stat": "ATK_PERCENT", "values": [0.32, 0.4, 0.48, 0.56, 0.64], "condition": "CONDITIONAL", "target": "WEARER", "note": "8%/10%/12%/14%/16% per stack, max 4 stacks; gained whenever the wearer attacks, lasts for the battle." },
+      { "stat": "DMG_BONUS", "values": [0.12, 0.15, 0.18, 0.21, 0.24], "condition": "CONDITIONAL", "target": "WEARER", "note": "For 2 turns after the wearer inflicts Weakness Break." }
+    ]
+  },
+  {
+    "lightCone": "Under the Blue Sky",
+    "effects": [
+      { "stat": "ATK_PERCENT", "values": [0.16, 0.2, 0.24, 0.28, 0.32], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "CRIT_RATE", "values": [0.12, 0.15, 0.18, 0.21, 0.24], "condition": "CONDITIONAL", "target": "WEARER", "note": "For 3 turns after the wearer defeats an enemy." }
+    ]
+  },
+  {
+    "lightCone": "Mutual Demise",
+    "effects": [
+      { "stat": "CRIT_RATE", "values": [0.12, 0.15, 0.18, 0.21, 0.24], "condition": "CONDITIONAL", "target": "WEARER", "note": "While the wearer's current HP is lower than 80%." }
+    ]
+  },
+  {
+    "lightCone": "The Unreachable Side",
+    "effects": [
+      { "stat": "CRIT_RATE", "values": [0.18, 0.21, 0.24, 0.27, 0.3], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "HP_PERCENT", "values": [0.18, 0.21, 0.24, 0.27, 0.3], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "DMG_BONUS", "values": [0.24, 0.28, 0.32, 0.36, 0.4], "condition": "CONDITIONAL", "target": "WEARER", "note": "After the wearer is attacked or consumes own HP; removed after the wearer attacks." }
+    ]
+  },
+  {
+    "lightCone": "Brighter Than the Sun",
+    "effects": [
+      { "stat": "CRIT_RATE", "values": [0.18, 0.21, 0.24, 0.27, 0.3], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "ATK_PERCENT", "values": [0.36, 0.42, 0.48, 0.54, 0.6], "condition": "CONDITIONAL", "target": "WEARER", "note": "Dragon's Call: 18%/21%/24%/27%/30% per stack, max 2 stacks; gained on Basic ATK, lasts 2 turns." },
+      { "stat": "ENERGY_REGEN_RATE", "values": [0.12, 0.14, 0.16, 0.18, 0.2], "condition": "CONDITIONAL", "target": "WEARER", "note": "Dragon's Call: 6%/7%/8%/9%/10% per stack, max 2 stacks; gained on Basic ATK, lasts 2 turns." }
+    ]
+  },
+  {
+    "lightCone": "I Shall Be My Own Sword",
+    "effects": [
+      { "stat": "CRIT_DAMAGE", "values": [0.2, 0.23, 0.26, 0.29, 0.32], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "DMG_BONUS", "values": [0.42, 0.495, 0.57, 0.645, 0.72], "condition": "CONDITIONAL", "target": "WEARER", "note": "Eclipse: 14%/16.5%/19%/21.5%/24% per stack, max 3 stacks; gained when an ally is attacked or loses HP, applies to the wearer's next attack only." },
+      { "stat": "DEF_IGNORE", "values": [0.12, 0.14, 0.16, 0.18, 0.2], "condition": "CONDITIONAL", "target": "WEARER", "note": "At 3 Eclipse stacks, for the wearer's next attack only." }
+    ]
+  },
+  {
+    "lightCone": "Flames Afar",
+    "effects": [
+      { "stat": "DMG_BONUS", "values": [0.25, 0.31, 0.38, 0.44, 0.5], "condition": "CONDITIONAL", "target": "WEARER", "note": "For 2 turns after losing or consuming more than 25% of Max HP in a single attack/consumption; once every 3 turns." }
+    ],
+    "unmodeled": "On the same trigger, heals the wearer for 15% of their Max HP."
+  },
+  {
+    "lightCone": "Indelible Promise",
+    "effects": [
+      { "stat": "BREAK_EFFECT", "values": [0.28, 0.35, 0.42, 0.49, 0.56], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "CRIT_RATE", "values": [0.15, 0.1875, 0.225, 0.2625, 0.3], "condition": "CONDITIONAL", "target": "WEARER", "note": "For 2 turns after the wearer uses their Ultimate." }
+    ]
+  },
+  {
+    "lightCone": "Whereabouts Should Dreams Rest",
+    "effects": [
+      { "stat": "BREAK_EFFECT", "values": [0.6, 0.7, 0.8, 0.9, 1], "condition": "ALWAYS", "target": "WEARER" }
+    ],
+    "unmodeled": "Dealing Break DMG inflicts Routed for 2 turns: the target receives 24%/28%/32%/36%/40% increased Break DMG from the wearer and its SPD is lowered by 20%."
+  },
+  {
+    "lightCone": "Dance at Sunset",
+    "effects": [
+      { "stat": "CRIT_DAMAGE", "values": [0.36, 0.42, 0.48, 0.54, 0.6], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "DMG_BONUS", "values": [0.72, 0.84, 0.96, 1.08, 1.2], "condition": "CONDITIONAL", "target": "WEARER", "note": "Follow-up attack DMG. Firedance: 36%/42%/48%/54%/60% per stack, max 2 stacks; gained after using Ultimate, lasts 2 turns." }
+    ],
+    "unmodeled": "Greatly increases the odds that the wearer will be attacked."
+  },
+  {
+    "lightCone": "Ninja Record: Sound Hunt",
+    "effects": [
+      { "stat": "HP_PERCENT", "values": [0.12, 0.15, 0.18, 0.21, 0.24], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "CRIT_DAMAGE", "values": [0.18, 0.225, 0.27, 0.315, 0.36], "condition": "CONDITIONAL", "target": "WEARER", "note": "For 2 turns after the wearer loses or restores HP; once per turn." }
+    ]
+  },
+  {
+    "lightCone": "Flame of Blood, Blaze My Path",
+    "effects": [
+      { "stat": "HP_PERCENT", "values": [0.18, 0.21, 0.24, 0.27, 0.3], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "DMG_BONUS", "values": [0.3, 0.35, 0.4, 0.45, 0.5], "condition": "CONDITIONAL", "target": "WEARER", "note": "Skill and Ultimate DMG, when the attack consumes HP equal to 6%/6.5%/7%/7.5%/8% of Max HP." },
+      { "stat": "DMG_BONUS", "values": [0.3, 0.35, 0.4, 0.45, 0.5], "condition": "CONDITIONAL", "target": "WEARER", "note": "Additional Skill and Ultimate DMG if the consumed HP is greater than 500." }
+    ],
+    "unmodeled": "Incoming Healing +20%/25%/30%/35%/40%. Skill and Ultimate consume HP equal to 6%/6.5%/7%/7.5%/8% of Max HP (down to 1 HP)."
+  },
+  {
+    "lightCone": "Thus Burns the Dawn",
+    "effects": [
+      { "stat": "SPEED_FLAT", "values": [12, 14, 16, 18, 20], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "DEF_IGNORE", "values": [0.18, 0.22, 0.27, 0.31, 0.36], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "DMG_BONUS", "values": [0.6, 0.78, 0.96, 1.14, 1.32], "condition": "CONDITIONAL", "target": "WEARER", "note": "While Blazing Sun is held: obtained after using Ultimate, removed at the start of the wearer's turn." }
+    ]
+  },
+  {
+    "lightCone": "A Trail of Bygone Blood",
+    "effects": [
+      { "stat": "CRIT_RATE", "values": [0.12, 0.14, 0.16, 0.18, 0.2], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "DMG_BONUS", "values": [0.24, 0.28, 0.32, 0.36, 0.4], "condition": "CONDITIONAL", "target": "WEARER", "note": "Skill and Ultimate DMG." }
+    ]
+  },
+  {
+    "lightCone": "A Thankless Coronation",
+    "effects": [
+      { "stat": "CRIT_DAMAGE", "values": [0.36, 0.45, 0.54, 0.63, 0.72], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "ATK_PERCENT", "values": [0.4, 0.5, 0.6, 0.7, 0.8], "condition": "CONDITIONAL", "target": "WEARER", "note": "When using Ultimate, lasts 2 turns." },
+      { "stat": "ATK_PERCENT", "values": [0.4, 0.5, 0.6, 0.7, 0.8], "condition": "CONDITIONAL", "target": "WEARER", "note": "Additional, when using Ultimate if the wearer's Max Energy is 300 or more; lasts 2 turns." }
+    ],
+    "unmodeled": "When using Ultimate with Max Energy >= 300, regenerates a fixed amount of Energy equal to 10% of the wearer's Max Energy."
+  }
+]

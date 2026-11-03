@@ -1,0 +1,105 @@
+[
+  {
+    "lightCone": "Reminiscence",
+    "effects": [
+      { "stat": "DMG_BONUS", "values": [0.32, 0.36, 0.4, 0.44, 0.48], "condition": "CONDITIONAL", "target": "WEARER", "note": "\"Commemoration\" (wearer and memosprite, gained when the memosprite's turn starts): 8%/9%/10%/11%/12% per stack, max 4 stacks; removed when the memosprite disappears." }
+    ]
+  },
+  {
+    "lightCone": "Shadowburn",
+    "effects": [],
+    "unmodeled": "When the wearer summons the memosprite for the first time in battle, recovers 1 Skill Point and regenerates 12/14/16/18/20 Energy (Skill Point, flat Energy)."
+  },
+  {
+    "lightCone": "Geniuses' Greetings",
+    "effects": [
+      { "stat": "ATK_PERCENT", "values": [0.16, 0.2, 0.24, 0.28, 0.32], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "DMG_BONUS", "values": [0.2, 0.25, 0.3, 0.35, 0.4], "condition": "CONDITIONAL", "target": "WEARER", "note": "Basic ATK DMG of the wearer and their memosprite, for 3 turns after the wearer uses their Ultimate." }
+    ]
+  },
+  {
+    "lightCone": "Sweat Now, Cry Less",
+    "effects": [
+      { "stat": "CRIT_RATE", "values": [0.12, 0.14, 0.16, 0.18, 0.2], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "DMG_BONUS", "values": [0.24, 0.27, 0.3, 0.33, 0.36], "condition": "CONDITIONAL", "target": "WEARER", "note": "Wearer and memosprite, while the wearer's memosprite is on the field." }
+    ]
+  },
+  {
+    "lightCone": "Victory In a Blink",
+    "effects": [
+      { "stat": "CRIT_DAMAGE", "values": [0.12, 0.15, 0.18, 0.21, 0.24], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "DMG_BONUS", "values": [0.08, 0.1, 0.12, 0.14, 0.16], "condition": "CONDITIONAL", "target": "ALL_ALLIES", "note": "When the wearer's memosprite uses an ability on an ally, for 3 turns." }
+    ]
+  },
+  {
+    "lightCone": "Time Woven Into Gold",
+    "effects": [
+      { "stat": "SPEED_FLAT", "values": [12, 14, 16, 18, 20], "condition": "ALWAYS", "target": "WEARER", "note": "Increases base SPD." },
+      { "stat": "CRIT_DAMAGE", "values": [0.54, 0.63, 0.72, 0.81, 0.9], "condition": "CONDITIONAL", "target": "WEARER", "note": "\"Brocade\" (wearer and memosprite, gained after they attack): 9%/10.5%/12%/13.5%/15% per stack, max 6 stacks." },
+      { "stat": "DMG_BONUS", "values": [0.54, 0.63, 0.72, 0.81, 0.9], "condition": "CONDITIONAL", "target": "WEARER", "note": "Basic ATK DMG at max \"Brocade\" stacks: 9%/10.5%/12%/13.5%/15% per stack, 6 stacks." }
+    ]
+  },
+  {
+    "lightCone": "Memory's Curtain Never Falls",
+    "effects": [
+      { "stat": "SPEED_PERCENT", "values": [0.06, 0.075, 0.09, 0.105, 0.12], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "DMG_BONUS", "values": [0.08, 0.1, 0.12, 0.14, 0.16], "condition": "CONDITIONAL", "target": "ALL_ALLIES", "note": "After the wearer uses Skill, for 3 turns." }
+    ]
+  },
+  {
+    "lightCone": "Make Farewells More Beautiful",
+    "effects": [
+      { "stat": "HP_PERCENT", "values": [0.3, 0.38, 0.45, 0.53, 0.6], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "DEF_IGNORE", "values": [0.3, 0.35, 0.4, 0.45, 0.5], "condition": "CONDITIONAL", "target": "WEARER", "note": "\"Death Flower\" (wearer and memosprite): after the wearer or memosprite loses HP during their own turn, for 2 turns." }
+    ],
+    "unmodeled": "When the wearer's memosprite disappears, advances the wearer's action by 12%/15%/18%/21%/24%; triggers once, resets when the wearer uses Ultimate (action advance)."
+  },
+  {
+    "lightCone": "Long May Rainbows Adorn the Sky",
+    "effects": [
+      { "stat": "SPEED_PERCENT", "values": [0.18, 0.21, 0.24, 0.27, 0.3], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "VULNERABILITY", "values": [0.18, 0.225, 0.27, 0.315, 0.36], "condition": "CONDITIONAL", "target": "ENEMIES", "note": "When the wearer's memosprite uses Memosprite Skill, for 2 turns." }
+    ],
+    "unmodeled": "Basic ATK, Skill or Ultimate consumes all allies' HP equal to 1%/1.3%/1.5%/1.7%/2.0% of current HP; after the memosprite's next attack, deals Additional DMG equal to 250%/312.5%/375%/437.5%/500% of the total consumed HP (extra damage instance)."
+  },
+  {
+    "lightCone": "The Flower Remembers",
+    "effects": [
+      { "stat": "CRIT_DAMAGE", "values": [0.24, 0.28, 0.32, 0.36, 0.4], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "CRIT_DAMAGE", "values": [0.24, 0.28, 0.32, 0.36, 0.4], "condition": "CONDITIONAL", "target": "WEARER", "note": "CRIT DMG dealt by the wearer's memosprite only." }
+    ]
+  },
+  {
+    "lightCone": "The Story's Next Page",
+    "effects": [
+      { "stat": "HP_PERCENT", "values": [0.16, 0.2, 0.24, 0.28, 0.32], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "OUTGOING_HEALING", "values": [0.12, 0.15, 0.18, 0.21, 0.24], "condition": "CONDITIONAL", "target": "WEARER", "note": "Wearer and memosprite, after the wearer's memosprite attacks, for 1 turn." }
+    ]
+  },
+  {
+    "lightCone": "To Evernight's Stars",
+    "effects": [
+      { "stat": "HP_PERCENT", "values": [0.3, 0.38, 0.45, 0.53, 0.6], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "DEF_IGNORE", "values": [0.2, 0.22, 0.25, 0.27, 0.3], "condition": "CONDITIONAL", "target": "ALL_ALLIES", "note": "Memosprites of all allies only, while the wearer has \"Noctis\" (gained when the wearer's memosprite uses an ability)." },
+      { "stat": "DMG_BONUS", "values": [0.3, 0.38, 0.45, 0.53, 0.6], "condition": "ALWAYS", "target": "WEARER", "note": "Wearer and their memosprite." }
+    ],
+    "unmodeled": "When the wearer's memosprite disappears, the wearer recovers 8/10/12/14/16 Energy (flat Energy)."
+  },
+  {
+    "lightCone": "Fly Into a Pink Tomorrow",
+    "effects": [
+      { "stat": "CRIT_DAMAGE", "values": [0.12, 0.15, 0.18, 0.21, 0.24], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "DMG_BONUS", "values": [0.08, 0.1, 0.12, 0.14, 0.16], "condition": "CONDITIONAL", "target": "ALL_ALLIES", "note": "Only when equipped by Trailblazer (Remembrance)." },
+      { "stat": "DMG_BONUS", "values": [0.6, 0.7, 0.8, 0.9, 1], "condition": "CONDITIONAL", "target": "WEARER", "note": "Enhanced Basic ATK \"Together, We Script Tomorrow!\" DMG, only when equipped by Trailblazer (Remembrance)." }
+    ]
+  },
+  {
+    "lightCone": "This Love, Forever",
+    "effects": [
+      { "stat": "SPEED_PERCENT", "values": [0.18, 0.21, 0.24, 0.27, 0.3], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "VULNERABILITY", "values": [0.1, 0.12, 0.14, 0.16, 0.18], "condition": "CONDITIONAL", "target": "ENEMIES", "note": "\"Blank\": after the wearer's memosprite uses Memosprite Skill on an ally." },
+      { "stat": "CRIT_DAMAGE", "values": [0.16, 0.19, 0.22, 0.25, 0.28], "condition": "CONDITIONAL", "target": "ALL_ALLIES", "note": "\"Verse\": after the wearer's memosprite uses Memosprite Skill on an enemy." }
+    ],
+    "unmodeled": "With both \"Blank\" and \"Verse\", their effects increase by 60%/65%/70%/75%/80% (increases the effect of X by %)."
+  }
+]
