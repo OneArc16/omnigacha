@@ -1,5 +1,6 @@
 import {
   LightConeEffectCondition,
+  LightConeEffectScaling,
   LightConeEffectStat,
   LightConeEffectTarget,
 } from '@prisma/client';
@@ -12,8 +13,17 @@ export type LightConeEffectInput = {
   stat: LightConeEffectStat;
   condition: LightConeEffectCondition;
   target: LightConeEffectTarget;
-  // One value per superimposition, S1..S5.
+  // One value per superimposition, S1..S5; per point of `scalesWith` when set.
   values: number[];
+  scalesWith?: LightConeEffectScaling | null;
+  scalingCap?: number | null;
+};
+
+export type LightConeWearer = {
+  path: string;
+  baseSpeed: number;
+  // null when the character has no Energy (e.g. Castorice).
+  maxEnergy: number | null;
 };
 
 type EquippedLightCone = {
@@ -147,12 +157,26 @@ function pathAbilityBaseline(path: string): Partial<AnalysisOffenseModifiers> {
   return {};
 }
 
+// How many points of the scaling attribute count, up to the effect cap.
+function scalingPoints(
+  effect: LightConeEffectInput,
+  wearer: LightConeWearer,
+): number {
+  if (!effect.scalesWith) {
+    return 1;
+  }
+
+  const cap = effect.scalingCap ?? Number.POSITIVE_INFINITY;
+  return Math.min(wearer.maxEnergy ?? 0, cap);
+}
+
 function effectValueAt(
   effect: LightConeEffectInput,
   superimposition: number,
+  wearer: LightConeWearer,
 ): number {
   const index = clamp(Math.trunc(superimposition), 1, effect.values.length) - 1;
-  const value = effect.values[index] ?? 0;
+  const value = (effect.values[index] ?? 0) * scalingPoints(effect, wearer);
   return effect.condition === LightConeEffectCondition.CONDITIONAL
     ? value * CONDITIONAL_EFFECT_UPTIME
     : value;
@@ -161,10 +185,10 @@ function effectValueAt(
 function effectModifierDelta(
   effect: LightConeEffectInput,
   value: number,
-  wearerBaseSpeed: number,
+  wearer: LightConeWearer,
 ): Partial<AnalysisOffenseModifiers> {
   if (effect.stat === LightConeEffectStat.SPEED_PERCENT) {
-    return { speedFlat: value * wearerBaseSpeed };
+    return { speedFlat: value * wearer.baseSpeed };
   }
 
   const modifierKey = MODIFIER_KEY_BY_STAT[effect.stat];
@@ -174,7 +198,7 @@ function effectModifierDelta(
 function structuredEffectModifiers(
   effects: LightConeEffectInput[],
   superimposition: number,
-  wearerBaseSpeed: number,
+  wearer: LightConeWearer,
 ): AnalysisOffenseModifiers {
   return effects
     .filter((effect) => WEARER_AFFECTING_TARGETS.has(effect.target))
@@ -184,8 +208,8 @@ function structuredEffectModifiers(
           total,
           effectModifierDelta(
             effect,
-            effectValueAt(effect, superimposition),
-            wearerBaseSpeed,
+            effectValueAt(effect, superimposition, wearer),
+            wearer,
           ),
         ),
       { ...EMPTY_ANALYSIS_OFFENSE_MODIFIERS },
@@ -231,18 +255,17 @@ function pathEstimateModifiers(
 }
 
 export function resolveEquippedLightConeModifiers(input: {
-  characterPath: string;
-  characterBaseSpeed: number;
+  wearer: LightConeWearer;
   lightCone: EquippedLightCone | null;
   superimposition?: number;
 }): AnalysisOffenseModifiers {
-  const { lightCone } = input;
+  const { lightCone, wearer } = input;
   if (!lightCone) {
     return { ...EMPTY_ANALYSIS_OFFENSE_MODIFIERS };
   }
 
   // The passive only works for characters of the cone's path.
-  if (lightCone.path.toLowerCase() !== input.characterPath.toLowerCase()) {
+  if (lightCone.path.toLowerCase() !== wearer.path.toLowerCase()) {
     return baseAtkModifiers(lightCone);
   }
 
@@ -255,7 +278,7 @@ export function resolveEquippedLightConeModifiers(input: {
     structuredEffectModifiers(
       lightCone.effects,
       input.superimposition ?? 1,
-      input.characterBaseSpeed,
+      wearer,
     ),
   );
 }

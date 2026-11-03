@@ -649,8 +649,11 @@ export class SimulationsService {
         : null;
 
     const modifiers = resolveEquippedLightConeModifiers({
-      characterPath: entry.character.path,
-      characterBaseSpeed: catalogCharacter.baseSpeed,
+      wearer: {
+        path: entry.character.path,
+        baseSpeed: catalogCharacter.baseSpeed,
+        maxEnergy: entry.character.maxEnergy,
+      },
       lightCone: equippedLightCone,
     });
 

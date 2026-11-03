@@ -1,11 +1,13 @@
 import {
   LightConeEffectCondition,
+  LightConeEffectScaling,
   LightConeEffectStat,
   LightConeEffectTarget,
 } from '@prisma/client';
 import {
   buildFallbackPathConeModifiers,
   LightConeEffectInput,
+  LightConeWearer,
   resolveEquippedLightConeModifiers,
 } from './light-cone-effects';
 import { EMPTY_ANALYSIS_OFFENSE_MODIFIERS } from './types';
@@ -24,13 +26,18 @@ function effect(
   };
 }
 
+const HUNT_WEARER: LightConeWearer = {
+  path: 'Hunt',
+  baseSpeed: 100,
+  maxEnergy: 120,
+};
+
 function resolveHuntCone(
   effects: LightConeEffectInput[],
-  options: { characterPath?: string; superimposition?: number } = {},
+  options: { wearer?: Partial<LightConeWearer>; superimposition?: number } = {},
 ) {
   return resolveEquippedLightConeModifiers({
-    characterPath: options.characterPath ?? 'Hunt',
-    characterBaseSpeed: 100,
+    wearer: { ...HUNT_WEARER, ...options.wearer },
     superimposition: options.superimposition,
     lightCone: {
       name: 'Test Cone',
@@ -50,8 +57,7 @@ describe('light-cone-effects', () => {
     it('returns empty modifiers without an equipped cone', () => {
       expect(
         resolveEquippedLightConeModifiers({
-          characterPath: 'Hunt',
-          characterBaseSpeed: 100,
+          wearer: HUNT_WEARER,
           lightCone: null,
         }),
       ).toEqual(EMPTY_ANALYSIS_OFFENSE_MODIFIERS);
@@ -59,7 +65,7 @@ describe('light-cone-effects', () => {
 
     it('applies only the base ATK passive when the path does not match', () => {
       const modifiers = resolveHuntCone([effect({})], {
-        characterPath: 'Nihility',
+        wearer: { path: 'Nihility' },
       });
 
       expect(modifiers).toEqual({
@@ -187,6 +193,49 @@ describe('light-cone-effects', () => {
       });
     });
 
+    describe('effects that scale with Max Energy', () => {
+      const perEnergyDmg = effect({
+        stat: LightConeEffectStat.DMG_BONUS,
+        values: [0.002, 0.0025, 0.003, 0.0035, 0.004],
+        scalesWith: LightConeEffectScaling.MAX_ENERGY,
+        scalingCap: 160,
+      });
+
+      it('multiplies the per-point value by the wearer Max Energy', () => {
+        const modifiers = resolveHuntCone([perEnergyDmg]);
+
+        expect(modifiers.dmgBonus).toBeCloseTo(0.002 * 120);
+      });
+
+      it('stops scaling at the effect cap', () => {
+        const modifiers = resolveHuntCone([perEnergyDmg], {
+          wearer: { maxEnergy: 220 },
+        });
+
+        expect(modifiers.dmgBonus).toBeCloseTo(0.002 * 160);
+      });
+
+      it('gives nothing to a wearer without Energy', () => {
+        const modifiers = resolveHuntCone([perEnergyDmg], {
+          wearer: { maxEnergy: null },
+        });
+
+        expect(modifiers.dmgBonus).toBe(0);
+      });
+
+      it('still applies the conditional uptime', () => {
+        const modifiers = resolveHuntCone([
+          {
+            ...perEnergyDmg,
+            condition: LightConeEffectCondition.CONDITIONAL,
+            scalingCap: 180,
+          },
+        ]);
+
+        expect(modifiers.dmgBonus).toBeCloseTo(0.002 * 120 * 0.5);
+      });
+    });
+
     it('applies only the base ATK passive for a catalog cone without modeled effects', () => {
       const modifiers = resolveHuntCone([]);
 
@@ -198,8 +247,7 @@ describe('light-cone-effects', () => {
 
     it('falls back to the path estimate when the cone is not in the catalog', () => {
       const modifiers = resolveEquippedLightConeModifiers({
-        characterPath: 'Hunt',
-        characterBaseSpeed: 100,
+        wearer: HUNT_WEARER,
         lightCone: {
           name: 'Free Text Cone',
           path: 'Hunt',
