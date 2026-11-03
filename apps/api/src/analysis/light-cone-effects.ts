@@ -1,14 +1,53 @@
 import {
+  LightConeEffectCondition,
+  LightConeEffectStat,
+  LightConeEffectTarget,
+} from '@prisma/client';
+import {
   AnalysisOffenseModifiers,
   EMPTY_ANALYSIS_OFFENSE_MODIFIERS,
 } from './types';
+
+export type LightConeEffectInput = {
+  stat: LightConeEffectStat;
+  condition: LightConeEffectCondition;
+  target: LightConeEffectTarget;
+  // One value per superimposition, S1..S5.
+  values: number[];
+};
 
 type EquippedLightCone = {
   name: string;
   path: string;
   rarity: number;
-  effectDescription?: string | null;
   level?: number | null;
+  effects?: LightConeEffectInput[] | null;
+};
+
+// Share of the fight a triggered, stacking or ability-scoped effect is assumed active.
+export const CONDITIONAL_EFFECT_UPTIME = 0.5;
+
+const WEARER_AFFECTING_TARGETS = new Set<LightConeEffectTarget>([
+  LightConeEffectTarget.WEARER,
+  LightConeEffectTarget.ALL_ALLIES,
+  LightConeEffectTarget.ENEMIES,
+]);
+
+// SPEED_PERCENT is handled apart because it scales with the wearer base speed.
+// Stats missing here are stored in the catalog but not modeled by the engine yet.
+const MODIFIER_KEY_BY_STAT: Partial<
+  Record<LightConeEffectStat, keyof AnalysisOffenseModifiers>
+> = {
+  [LightConeEffectStat.ATK_PERCENT]: 'atkPercent',
+  [LightConeEffectStat.CRIT_RATE]: 'critRateFlat',
+  [LightConeEffectStat.CRIT_DAMAGE]: 'critDamageFlat',
+  [LightConeEffectStat.SPEED_FLAT]: 'speedFlat',
+  [LightConeEffectStat.DMG_BONUS]: 'dmgBonus',
+  [LightConeEffectStat.VULNERABILITY]: 'dmgBonus',
+  [LightConeEffectStat.DOT_BONUS]: 'dotBonus',
+  [LightConeEffectStat.DEF_IGNORE]: 'defIgnore',
+  [LightConeEffectStat.DEF_REDUCTION]: 'defIgnore',
+  [LightConeEffectStat.RES_PEN]: 'resPen',
 };
 
 function clamp(value: number, min: number, max: number) {
@@ -106,104 +145,49 @@ function pathAbilityBaseline(path: string): Partial<AnalysisOffenseModifiers> {
   return {};
 }
 
-function keywordModifiers(text: string): Partial<AnalysisOffenseModifiers> {
-  let modifiers: AnalysisOffenseModifiers = {
-    ...EMPTY_ANALYSIS_OFFENSE_MODIFIERS,
-  };
-
-  if (text.includes('crit')) {
-    modifiers = mergeModifiers(modifiers, {
-      critRateFlat: 0.03,
-      critDamageFlat: 0.08,
-    });
-  }
-
-  if (text.includes('dot')) {
-    modifiers = mergeModifiers(modifiers, {
-      dotBonus: 0.12,
-      dmgBonus: 0.04,
-    });
-  }
-
-  if (text.includes('debuff')) {
-    modifiers = mergeModifiers(modifiers, {
-      dmgBonus: 0.05,
-    });
-  }
-
-  if (text.includes('speed')) {
-    modifiers = mergeModifiers(modifiers, {
-      speedFlat: 2,
-    });
-  }
-
-  if (text.includes('follow-up')) {
-    modifiers = mergeModifiers(modifiers, {
-      dmgBonus: 0.07,
-    });
-  }
-
-  if (text.includes('atk') || text.includes('attack')) {
-    modifiers = mergeModifiers(modifiers, {
-      atkPercent: 0.07,
-    });
-  }
-
-  if (
-    text.includes('def reduced') ||
-    text.includes('def reduction') ||
-    text.includes('def shred')
-  ) {
-    modifiers = mergeModifiers(modifiers, {
-      defIgnore: 0.06,
-    });
-  }
-
-  if (text.includes('slow')) {
-    modifiers = mergeModifiers(modifiers, {
-      resPen: 0.03,
-    });
-  }
-
-  return modifiers;
+function effectValueAt(
+  effect: LightConeEffectInput,
+  superimposition: number,
+): number {
+  const index = clamp(Math.trunc(superimposition), 1, effect.values.length) - 1;
+  const value = effect.values[index] ?? 0;
+  return effect.condition === LightConeEffectCondition.CONDITIONAL
+    ? value * CONDITIONAL_EFFECT_UPTIME
+    : value;
 }
 
-function namedConeModifiers(name: string): Partial<AnalysisOffenseModifiers> {
-  const normalized = name.toLowerCase();
-
-  if (normalized === 'along the passing shore') {
-    return { critRateFlat: 0.1, critDamageFlat: 0.16, dmgBonus: 0.12 };
+function effectModifierDelta(
+  effect: LightConeEffectInput,
+  value: number,
+  wearerBaseSpeed: number,
+): Partial<AnalysisOffenseModifiers> {
+  if (effect.stat === LightConeEffectStat.SPEED_PERCENT) {
+    return { speedFlat: value * wearerBaseSpeed };
   }
 
-  if (normalized === 'good night and sleep well') {
-    return { dmgBonus: 0.16, dotBonus: 0.1 };
-  }
+  const modifierKey = MODIFIER_KEY_BY_STAT[effect.stat];
+  return modifierKey ? { [modifierKey]: value } : {};
+}
 
-  if (normalized === 'eyes of the prey') {
-    return { dotBonus: 0.2, dmgBonus: 0.06 };
-  }
-
-  if (normalized === 'patience is all you need') {
-    return { speedFlat: 6, dmgBonus: 0.12, dotBonus: 0.12 };
-  }
-
-  if (normalized === 'earthly escapade') {
-    return { critDamageFlat: 0.16, dmgBonus: 0.08 };
-  }
-
-  if (normalized === 'on the fall of an aeon') {
-    return { atkPercent: 0.16, dmgBonus: 0.08 };
-  }
-
-  if (normalized === 'worrisome, blissful') {
-    return { critRateFlat: 0.08, dmgBonus: 0.12 };
-  }
-
-  if (normalized === 'cruising in the stellar sea') {
-    return { critRateFlat: 0.08, critDamageFlat: 0.08 };
-  }
-
-  return {};
+function structuredEffectModifiers(
+  effects: LightConeEffectInput[],
+  superimposition: number,
+  wearerBaseSpeed: number,
+): AnalysisOffenseModifiers {
+  return effects
+    .filter((effect) => WEARER_AFFECTING_TARGETS.has(effect.target))
+    .reduce(
+      (total, effect) =>
+        mergeModifiers(
+          total,
+          effectModifierDelta(
+            effect,
+            effectValueAt(effect, superimposition),
+            wearerBaseSpeed,
+          ),
+        ),
+      { ...EMPTY_ANALYSIS_OFFENSE_MODIFIERS },
+    );
 }
 
 function scaleModifierSet(
@@ -222,60 +206,60 @@ function scaleModifierSet(
   };
 }
 
+function coneScale(lightCone: Pick<EquippedLightCone, 'rarity' | 'level'>) {
+  return levelMultiplier(lightCone.level) * rarityMultiplier(lightCone.rarity);
+}
+
+function baseAtkModifiers(
+  lightCone: Pick<EquippedLightCone, 'rarity' | 'level'>,
+): AnalysisOffenseModifiers {
+  return mergeModifiers(EMPTY_ANALYSIS_OFFENSE_MODIFIERS, {
+    atkPercent: baseAtkPassive(lightCone.rarity) * coneScale(lightCone),
+  });
+}
+
+// Generic estimate for a cone whose passive is not modeled as structured data.
+function pathEstimateModifiers(
+  lightCone: Pick<EquippedLightCone, 'path' | 'rarity' | 'level'>,
+): AnalysisOffenseModifiers {
+  return mergeModifiers(
+    baseAtkModifiers(lightCone),
+    scaleModifierSet(pathAbilityBaseline(lightCone.path), coneScale(lightCone)),
+  );
+}
+
 export function resolveEquippedLightConeModifiers(input: {
   characterPath: string;
+  characterBaseSpeed: number;
   lightCone: EquippedLightCone | null;
+  superimposition?: number;
 }): AnalysisOffenseModifiers {
-  if (!input.lightCone) {
+  const { lightCone } = input;
+  if (!lightCone) {
     return { ...EMPTY_ANALYSIS_OFFENSE_MODIFIERS };
   }
 
-  const levelScale = levelMultiplier(input.lightCone.level);
-  const rarityScale = rarityMultiplier(input.lightCone.rarity);
-  const baseAtkScale = levelScale * rarityScale;
-
-  let total = mergeModifiers(EMPTY_ANALYSIS_OFFENSE_MODIFIERS, {
-    atkPercent: baseAtkPassive(input.lightCone.rarity) * baseAtkScale,
-  });
-
-  if (
-    input.lightCone.path.toLowerCase() !== input.characterPath.toLowerCase()
-  ) {
-    return total;
+  // The passive only works for characters of the cone's path.
+  if (lightCone.path.toLowerCase() !== input.characterPath.toLowerCase()) {
+    return baseAtkModifiers(lightCone);
   }
 
-  const abilityScale = levelScale * rarityScale;
-  total = mergeModifiers(
-    total,
-    scaleModifierSet(pathAbilityBaseline(input.lightCone.path), abilityScale),
-  );
+  if (!lightCone.effects?.length) {
+    return pathEstimateModifiers(lightCone);
+  }
 
-  const keywordText =
-    `${input.lightCone.name} ${input.lightCone.effectDescription ?? ''}`.toLowerCase();
-  total = mergeModifiers(
-    total,
-    scaleModifierSet(keywordModifiers(keywordText), abilityScale),
+  return mergeModifiers(
+    baseAtkModifiers(lightCone),
+    structuredEffectModifiers(
+      lightCone.effects,
+      input.superimposition ?? 1,
+      input.characterBaseSpeed,
+    ),
   );
-
-  total = mergeModifiers(
-    total,
-    scaleModifierSet(namedConeModifiers(input.lightCone.name), abilityScale),
-  );
-
-  return total;
 }
 
 export function buildFallbackPathConeModifiers(
   characterPath: string,
 ): AnalysisOffenseModifiers {
-  return resolveEquippedLightConeModifiers({
-    characterPath,
-    lightCone: {
-      name: 'Fallback Path Cone',
-      path: characterPath,
-      rarity: 4,
-      effectDescription: 'Generic path-compatible training light cone.',
-      level: 80,
-    },
-  });
+  return pathEstimateModifiers({ path: characterPath, rarity: 4, level: 80 });
 }

@@ -47,7 +47,9 @@ const simulationUserCharacterInclude = {
   character: {
     include: characterCatalogInclude,
   },
-  lightCone: true,
+  lightCone: {
+    include: { effects: { orderBy: { sortOrder: 'asc' } } },
+  },
 } satisfies Prisma.UserCharacterInclude;
 
 type OwnedRosterEntry = Prisma.UserCharacterGetPayload<{
@@ -634,21 +636,21 @@ export class SimulationsService {
           name: entry.lightCone.name,
           path: entry.lightCone.path,
           rarity: entry.lightCone.rarity,
-          effectDescription: entry.lightCone.effectDescription,
           level: entry.lightConeLevel,
+          effects: entry.lightCone.effects,
         }
       : entry.lightConeName
         ? {
             name: entry.lightConeName,
             path: entry.character.path,
             rarity: 4,
-            effectDescription: null,
             level: entry.lightConeLevel,
           }
         : null;
 
     const modifiers = resolveEquippedLightConeModifiers({
       characterPath: entry.character.path,
+      characterBaseSpeed: catalogCharacter.baseSpeed,
       lightCone: equippedLightCone,
     });
 
