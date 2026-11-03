@@ -633,11 +633,12 @@ export class SimulationsService {
     const catalogCharacter = mapCharacterCatalogRow(entry.character);
     // Defaults include the equipped cone's base stats; user panel values already
     // include them, so they replace the defaults instead of adding up.
+    const lightConeBaseStats = entry.lightCone
+      ? resolveLightConeBaseStats(entry.lightCone, entry.lightConeLevel)
+      : null;
     const defaultStats = buildCharacterDefaultStats({
       ...entry.character,
-      lightConeBaseStats: entry.lightCone
-        ? resolveLightConeBaseStats(entry.lightCone, entry.lightConeLevel)
-        : null,
+      lightConeBaseStats,
     });
     const userStats = pickUserProvidedStats(
       {
@@ -654,6 +655,7 @@ export class SimulationsService {
           rarity: entry.lightCone.rarity,
           level: entry.lightConeLevel,
           effects: entry.lightCone.effects,
+          hasRealBaseStats: lightConeBaseStats !== null,
         }
       : entry.lightConeName
         ? {

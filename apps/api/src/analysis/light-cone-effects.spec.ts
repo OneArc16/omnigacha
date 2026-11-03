@@ -34,7 +34,11 @@ const HUNT_WEARER: LightConeWearer = {
 
 function resolveHuntCone(
   effects: LightConeEffectInput[],
-  options: { wearer?: Partial<LightConeWearer>; superimposition?: number } = {},
+  options: {
+    wearer?: Partial<LightConeWearer>;
+    superimposition?: number;
+    hasRealBaseStats?: boolean;
+  } = {},
 ) {
   return resolveEquippedLightConeModifiers({
     wearer: { ...HUNT_WEARER, ...options.wearer },
@@ -45,9 +49,13 @@ function resolveHuntCone(
       rarity: 5,
       level: 80,
       effects,
+      hasRealBaseStats: options.hasRealBaseStats ?? true,
     },
   });
 }
+
+// Generic base ATK estimate of a 5-star cone at level 80.
+const FIVE_STAR_BASE_ATK_ESTIMATE = 0.16;
 
 describe('light-cone-effects', () => {
   describe('resolveEquippedLightConeModifiers', () => {
@@ -229,6 +237,32 @@ describe('light-cone-effects', () => {
 
     it('applies nothing for a catalog cone without modeled effects', () => {
       expect(resolveHuntCone([])).toEqual(EMPTY_ANALYSIS_OFFENSE_MODIFIERS);
+    });
+
+    describe('catalog cone without real base stats', () => {
+      it('gets the generic base ATK estimate when the path does not match', () => {
+        const modifiers = resolveHuntCone([effect({})], {
+          wearer: { path: 'Nihility' },
+          hasRealBaseStats: false,
+        });
+
+        expect(modifiers).toEqual({
+          ...EMPTY_ANALYSIS_OFFENSE_MODIFIERS,
+          atkPercent: FIVE_STAR_BASE_ATK_ESTIMATE,
+        });
+      });
+
+      it('gets the estimate on top of its structured effects', () => {
+        const modifiers = resolveHuntCone([effect({})], {
+          hasRealBaseStats: false,
+        });
+
+        expect(modifiers).toEqual({
+          ...EMPTY_ANALYSIS_OFFENSE_MODIFIERS,
+          atkPercent: FIVE_STAR_BASE_ATK_ESTIMATE,
+          critRateFlat: 0.08,
+        });
+      });
     });
 
     it('keeps the generic base ATK estimate for a cone outside the catalog of another path', () => {

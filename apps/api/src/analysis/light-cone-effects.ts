@@ -34,6 +34,9 @@ type EquippedLightCone = {
   // Catalog cones always carry an array (possibly empty when nothing in the
   // passive affects outgoing damage); null/undefined means a cone outside the catalog.
   effects?: LightConeEffectInput[] | null;
+  // True when the cone's real base HP/ATK/DEF were added to the wearer stats;
+  // otherwise its base stats are approximated with a generic ATK%.
+  hasRealBaseStats?: boolean;
 };
 
 // Share of the fight a triggered, stacking or ability-scoped effect is assumed active.
@@ -236,7 +239,7 @@ function coneScale(lightCone: Pick<EquippedLightCone, 'rarity' | 'level'>) {
   return levelMultiplier(lightCone.level) * rarityMultiplier(lightCone.rarity);
 }
 
-// Rough ATK% stand-in for the base stats of a cone that has no catalog data.
+// Rough ATK% stand-in for the base stats of a cone without real base stats.
 function baseAtkModifiers(
   lightCone: Pick<EquippedLightCone, 'rarity' | 'level'>,
 ): AnalysisOffenseModifiers {
@@ -245,13 +248,13 @@ function baseAtkModifiers(
   });
 }
 
-// Generic estimate for a cone outside the catalog (free-text name or target fallback).
-function pathEstimateModifiers(
+// Generic passive estimate for a cone outside the catalog (free-text name or target fallback).
+function pathPassiveEstimate(
   lightCone: Pick<EquippedLightCone, 'path' | 'rarity' | 'level'>,
-): AnalysisOffenseModifiers {
-  return mergeModifiers(
-    baseAtkModifiers(lightCone),
-    scaleModifierSet(pathAbilityBaseline(lightCone.path), coneScale(lightCone)),
+): Partial<AnalysisOffenseModifiers> {
+  return scaleModifierSet(
+    pathAbilityBaseline(lightCone.path),
+    coneScale(lightCone),
   );
 }
 
@@ -265,31 +268,34 @@ export function resolveEquippedLightConeModifiers(input: {
     return { ...EMPTY_ANALYSIS_OFFENSE_MODIFIERS };
   }
 
+  // Real base stats already live in the wearer stats; otherwise estimate them.
+  const baseStatsModifiers = lightCone.hasRealBaseStats
+    ? { ...EMPTY_ANALYSIS_OFFENSE_MODIFIERS }
+    : baseAtkModifiers(lightCone);
+
   // The passive only works for characters of the cone's path.
-  const pathMatches =
-    lightCone.path.toLowerCase() === wearer.path.toLowerCase();
-
-  // Cones outside the catalog have no data: estimate their base ATK and passive.
-  if (!lightCone.effects) {
-    return pathMatches
-      ? pathEstimateModifiers(lightCone)
-      : baseAtkModifiers(lightCone);
+  if (lightCone.path.toLowerCase() !== wearer.path.toLowerCase()) {
+    return baseStatsModifiers;
   }
 
-  // Catalog cones contribute their real base stats through the wearer stats.
-  if (!pathMatches) {
-    return { ...EMPTY_ANALYSIS_OFFENSE_MODIFIERS };
-  }
+  // Cones outside the catalog have no effect data: estimate their passive too.
+  const passiveModifiers = lightCone.effects
+    ? structuredEffectModifiers(
+        lightCone.effects,
+        input.superimposition ?? 1,
+        wearer,
+      )
+    : pathPassiveEstimate(lightCone);
 
-  return structuredEffectModifiers(
-    lightCone.effects,
-    input.superimposition ?? 1,
-    wearer,
-  );
+  return mergeModifiers(baseStatsModifiers, passiveModifiers);
 }
 
 export function buildFallbackPathConeModifiers(
   characterPath: string,
 ): AnalysisOffenseModifiers {
-  return pathEstimateModifiers({ path: characterPath, rarity: 4, level: 80 });
+  const genericCone = { path: characterPath, rarity: 4, level: 80 };
+  return mergeModifiers(
+    baseAtkModifiers(genericCone),
+    pathPassiveEstimate(genericCone),
+  );
 }
