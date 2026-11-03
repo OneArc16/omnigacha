@@ -5,6 +5,8 @@ import {
   buildCharacterStatSources,
   buildTagBuckets,
   mergeCharacterStats,
+  parseCharacterStatSources,
+  pickUserProvidedStats,
   serializeRoleText,
 } from './character-catalog';
 
@@ -93,6 +95,86 @@ describe('character-catalog', () => {
           'effect_res',
         ]),
       );
+    });
+  });
+
+  describe('buildCharacterDefaultStats with a light cone', () => {
+    it('adds the cone base stats before applying percent traces', () => {
+      const stats = buildCharacterDefaultStats({
+        baseHp: 1000,
+        baseAtk: 700,
+        baseDef: 400,
+        baseSpeed: 100,
+        traceStats: [{ statKey: TraceStatKey.ATK_PERCENT, value: 0.28 }],
+        lightConeBaseStats: { hp: 1058, atk: 582, def: 463 },
+      });
+
+      expect(stats.hp).toBe(2058);
+      expect(stats.atk).toBe(Math.round((700 + 582) * 1.28));
+      expect(stats.def).toBe(863);
+      expect(stats.speed).toBe(100);
+    });
+
+    it('keeps the cone-less defaults when no cone is given', () => {
+      const withoutCone = buildCharacterDefaultStats({
+        baseHp: 1000,
+        baseAtk: 700,
+        baseDef: 400,
+        baseSpeed: 100,
+      });
+
+      expect(
+        buildCharacterDefaultStats({
+          baseHp: 1000,
+          baseAtk: 700,
+          baseDef: 400,
+          baseSpeed: 100,
+          lightConeBaseStats: null,
+        }),
+      ).toEqual(withoutCone);
+    });
+  });
+
+  describe('pickUserProvidedStats', () => {
+    it('drops stats that only hold catalog defaults', () => {
+      expect(
+        pickUserProvidedStats(
+          { hp: 2000, atk: 3000, def: 1200, speed: 134 },
+          {
+            hp: 'catalog_default',
+            atk: 'user_input',
+            def: 'legacy_migrated',
+            speed: 'catalog_default',
+          },
+        ),
+      ).toEqual({ atk: 3000, def: 1200 });
+    });
+
+    it('keeps stats without a recorded source as user values', () => {
+      expect(pickUserProvidedStats({ atk: 3000 }, {})).toEqual({ atk: 3000 });
+    });
+  });
+
+  describe('parseCharacterStatSources', () => {
+    it('keeps known sources and ignores anything else', () => {
+      expect(
+        parseCharacterStatSources({
+          atk: 'user_input',
+          hp: 'catalog_default',
+          def: 'legacy_migrated',
+          speed: 'guess',
+          crit_rate: 3,
+        }),
+      ).toEqual({
+        atk: 'user_input',
+        hp: 'catalog_default',
+        def: 'legacy_migrated',
+      });
+    });
+
+    it('returns an empty map for missing or non-object values', () => {
+      expect(parseCharacterStatSources(null)).toEqual({});
+      expect(parseCharacterStatSources(['user_input'])).toEqual({});
     });
   });
 

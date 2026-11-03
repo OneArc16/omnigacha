@@ -11,6 +11,7 @@ import {
   type CharacterStatSourceMap,
   mergeCharacterStats,
   normalizeUserStatsMap,
+  parseCharacterStatSources,
 } from '../characters/character-catalog';
 import {
   characterCatalogInclude,
@@ -203,7 +204,7 @@ export class UserCharactersService {
       elementalDmgBonus: row.elementalDmgBonus,
       speed: row.speed,
       stats,
-      statSources: this.parseCharacterStatSources(row.statSources),
+      statSources: parseCharacterStatSources(row.statSources),
       lightCone: row.lightCone,
       character,
     };
@@ -241,7 +242,7 @@ export class UserCharactersService {
         stats: baseStats,
         statSources: characterChanged
           ? buildCharacterStatSources(baseStats, null)
-          : this.parseCharacterStatSources(existing.statSources),
+          : parseCharacterStatSources(existing.statSources),
       };
     }
 
@@ -249,7 +250,7 @@ export class UserCharactersService {
     const statSources = characterChanged
       ? buildCharacterStatSources(baseStats, overrideStats, 'user_input')
       : {
-          ...this.parseCharacterStatSources(existing.statSources),
+          ...parseCharacterStatSources(existing.statSources),
           ...buildCharacterStatSources({}, overrideStats, 'user_input'),
         };
 
@@ -323,33 +324,6 @@ export class UserCharactersService {
     }
 
     return normalizeUserStatsMap(normalized);
-  }
-
-  private parseCharacterStatSources(
-    rawSources: Prisma.JsonValue | null,
-  ): CharacterStatSourceMap {
-    if (
-      !rawSources ||
-      typeof rawSources !== 'object' ||
-      Array.isArray(rawSources)
-    ) {
-      return {};
-    }
-
-    const normalized: CharacterStatSourceMap = {};
-    for (const key of Object.keys(rawSources)) {
-      const statKey = key as CharacterStatKey;
-      const value = rawSources[key];
-      if (
-        value === 'catalog_default' ||
-        value === 'user_input' ||
-        value === 'legacy_migrated'
-      ) {
-        normalized[statKey] = value;
-      }
-    }
-
-    return normalized;
   }
 
   private toPersistenceStats(

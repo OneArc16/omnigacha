@@ -236,6 +236,7 @@ function coneScale(lightCone: Pick<EquippedLightCone, 'rarity' | 'level'>) {
   return levelMultiplier(lightCone.level) * rarityMultiplier(lightCone.rarity);
 }
 
+// Rough ATK% stand-in for the base stats of a cone that has no catalog data.
 function baseAtkModifiers(
   lightCone: Pick<EquippedLightCone, 'rarity' | 'level'>,
 ): AnalysisOffenseModifiers {
@@ -265,21 +266,25 @@ export function resolveEquippedLightConeModifiers(input: {
   }
 
   // The passive only works for characters of the cone's path.
-  if (lightCone.path.toLowerCase() !== wearer.path.toLowerCase()) {
-    return baseAtkModifiers(lightCone);
-  }
+  const pathMatches =
+    lightCone.path.toLowerCase() === wearer.path.toLowerCase();
 
+  // Cones outside the catalog have no data: estimate their base ATK and passive.
   if (!lightCone.effects) {
-    return pathEstimateModifiers(lightCone);
+    return pathMatches
+      ? pathEstimateModifiers(lightCone)
+      : baseAtkModifiers(lightCone);
   }
 
-  return mergeModifiers(
-    baseAtkModifiers(lightCone),
-    structuredEffectModifiers(
-      lightCone.effects,
-      input.superimposition ?? 1,
-      wearer,
-    ),
+  // Catalog cones contribute their real base stats through the wearer stats.
+  if (!pathMatches) {
+    return { ...EMPTY_ANALYSIS_OFFENSE_MODIFIERS };
+  }
+
+  return structuredEffectModifiers(
+    lightCone.effects,
+    input.superimposition ?? 1,
+    wearer,
   );
 }
 

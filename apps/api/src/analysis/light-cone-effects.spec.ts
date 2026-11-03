@@ -49,9 +49,6 @@ function resolveHuntCone(
   });
 }
 
-// Generic base ATK passive of a 5-star cone at level 80.
-const FIVE_STAR_BASE_ATK = 0.16;
-
 describe('light-cone-effects', () => {
   describe('resolveEquippedLightConeModifiers', () => {
     it('returns empty modifiers without an equipped cone', () => {
@@ -63,23 +60,20 @@ describe('light-cone-effects', () => {
       ).toEqual(EMPTY_ANALYSIS_OFFENSE_MODIFIERS);
     });
 
-    it('applies only the base ATK passive when the path does not match', () => {
+    // A catalog cone's base HP/ATK/DEF go into the wearer stats, not into modifiers.
+    it('applies nothing for a catalog cone of another path', () => {
       const modifiers = resolveHuntCone([effect({})], {
         wearer: { path: 'Nihility' },
       });
 
-      expect(modifiers).toEqual({
-        ...EMPTY_ANALYSIS_OFFENSE_MODIFIERS,
-        atkPercent: FIVE_STAR_BASE_ATK,
-      });
+      expect(modifiers).toEqual(EMPTY_ANALYSIS_OFFENSE_MODIFIERS);
     });
 
-    it('applies an always-on wearer effect at S1 without the path estimate', () => {
+    it('applies an always-on wearer effect at S1 without any generic estimate', () => {
       const modifiers = resolveHuntCone([effect({})]);
 
       expect(modifiers).toEqual({
         ...EMPTY_ANALYSIS_OFFENSE_MODIFIERS,
-        atkPercent: FIVE_STAR_BASE_ATK,
         critRateFlat: 0.08,
       });
     });
@@ -141,7 +135,7 @@ describe('light-cone-effects', () => {
         }),
       ]);
 
-      expect(modifiers.atkPercent).toBeCloseTo(FIVE_STAR_BASE_ATK + 0.1);
+      expect(modifiers.atkPercent).toBeCloseTo(0.1);
       expect(modifiers.critDamageFlat).toBeCloseTo(0.2);
       expect(modifiers.speedFlat).toBeCloseTo(6);
       expect(modifiers.dmgBonus).toBeCloseTo(0.12);
@@ -187,10 +181,7 @@ describe('light-cone-effects', () => {
         }),
       ]);
 
-      expect(modifiers).toEqual({
-        ...EMPTY_ANALYSIS_OFFENSE_MODIFIERS,
-        atkPercent: FIVE_STAR_BASE_ATK,
-      });
+      expect(modifiers).toEqual(EMPTY_ANALYSIS_OFFENSE_MODIFIERS);
     });
 
     describe('effects that scale with Max Energy', () => {
@@ -236,12 +227,24 @@ describe('light-cone-effects', () => {
       });
     });
 
-    it('applies only the base ATK passive for a catalog cone without modeled effects', () => {
-      const modifiers = resolveHuntCone([]);
+    it('applies nothing for a catalog cone without modeled effects', () => {
+      expect(resolveHuntCone([])).toEqual(EMPTY_ANALYSIS_OFFENSE_MODIFIERS);
+    });
+
+    it('keeps the generic base ATK estimate for a cone outside the catalog of another path', () => {
+      const modifiers = resolveEquippedLightConeModifiers({
+        wearer: { ...HUNT_WEARER, path: 'Nihility' },
+        lightCone: {
+          name: 'Free Text Cone',
+          path: 'Hunt',
+          rarity: 4,
+          level: 80,
+        },
+      });
 
       expect(modifiers).toEqual({
         ...EMPTY_ANALYSIS_OFFENSE_MODIFIERS,
-        atkPercent: FIVE_STAR_BASE_ATK,
+        atkPercent: 0.11 * 0.84,
       });
     });
 

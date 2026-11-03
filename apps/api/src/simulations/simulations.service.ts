@@ -22,12 +22,16 @@ import {
   buildFallbackPathConeModifiers,
   resolveEquippedLightConeModifiers,
 } from '../analysis/light-cone-effects';
+import { resolveLightConeBaseStats } from '../analysis/light-cone-base-stats';
 import type { AnalysisCharacter, SynergyEdge } from '../analysis/types';
 import {
+  buildCharacterDefaultStats,
   type CharacterStatKey,
   type CharacterStatMap,
   mergeCharacterStats,
   normalizeUserStatsMap,
+  parseCharacterStatSources,
+  pickUserProvidedStats,
 } from '../characters/character-catalog';
 import {
   characterCatalogInclude,
@@ -627,10 +631,22 @@ export class SimulationsService {
     entry: OwnedRosterEntry,
   ): AnalysisCharacter {
     const catalogCharacter = mapCharacterCatalogRow(entry.character);
-    const mergedStats = mergeCharacterStats(catalogCharacter.defaultStats, {
-      ...this.readLegacyStats(entry),
-      ...this.parseCharacterStats(entry.stats),
+    // Defaults include the equipped cone's base stats; user panel values already
+    // include them, so they replace the defaults instead of adding up.
+    const defaultStats = buildCharacterDefaultStats({
+      ...entry.character,
+      lightConeBaseStats: entry.lightCone
+        ? resolveLightConeBaseStats(entry.lightCone, entry.lightConeLevel)
+        : null,
     });
+    const userStats = pickUserProvidedStats(
+      {
+        ...this.readLegacyStats(entry),
+        ...this.parseCharacterStats(entry.stats),
+      },
+      parseCharacterStatSources(entry.statSources),
+    );
+    const mergedStats = mergeCharacterStats(defaultStats, userStats);
     const equippedLightCone = entry.lightCone
       ? {
           name: entry.lightCone.name,

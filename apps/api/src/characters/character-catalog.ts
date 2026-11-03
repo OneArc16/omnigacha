@@ -300,11 +300,17 @@ export function buildCharacterDefaultStats(input: {
   baseCritRate?: number | null;
   baseCritDamage?: number | null;
   traceStats?: Array<{ statKey: TraceStatKey; value: number }>;
+  // Equipped light cone base stats; in game they add to the character base
+  // before percent bonuses apply.
+  lightConeBaseStats?: { hp: number; atk: number; def: number } | null;
 }): CharacterStatMap {
+  const baseHp = input.baseHp + (input.lightConeBaseStats?.hp ?? 0);
+  const baseAtk = input.baseAtk + (input.lightConeBaseStats?.atk ?? 0);
+  const baseDef = input.baseDef + (input.lightConeBaseStats?.def ?? 0);
   const stats: CharacterStatMap = {
-    hp: input.baseHp,
-    atk: input.baseAtk,
-    def: input.baseDef,
+    hp: baseHp,
+    atk: baseAtk,
+    def: baseDef,
     speed: input.baseSpeed,
     crit_rate: input.baseCritRate ?? DEFAULT_BASE_CRIT_RATE,
     crit_damage: input.baseCritDamage ?? DEFAULT_BASE_CRIT_DAMAGE,
@@ -322,10 +328,10 @@ export function buildCharacterDefaultStats(input: {
     if (percentBaseStatKey) {
       const baseValue =
         percentBaseStatKey === 'hp'
-          ? input.baseHp
+          ? baseHp
           : percentBaseStatKey === 'atk'
-            ? input.baseAtk
-            : input.baseDef;
+            ? baseAtk
+            : baseDef;
 
       stats[percentBaseStatKey] =
         (stats[percentBaseStatKey] ?? 0) + baseValue * traceStat.value;
@@ -356,6 +362,50 @@ export function mergeCharacterStats(
     ...baseStats,
     ...(overrideStats ?? {}),
   });
+}
+
+const CHARACTER_STAT_SOURCES: readonly CharacterStatSource[] = [
+  'catalog_default',
+  'user_input',
+  'legacy_migrated',
+];
+
+export function parseCharacterStatSources(
+  rawSources: unknown,
+): CharacterStatSourceMap {
+  if (
+    !rawSources ||
+    typeof rawSources !== 'object' ||
+    Array.isArray(rawSources)
+  ) {
+    return {};
+  }
+
+  const normalized: CharacterStatSourceMap = {};
+  for (const [key, value] of Object.entries(rawSources)) {
+    if (CHARACTER_STAT_SOURCES.includes(value as CharacterStatSource)) {
+      normalized[key as CharacterStatKey] = value as CharacterStatSource;
+    }
+  }
+
+  return normalized;
+}
+
+// Stored stats keep the catalog defaults they were saved with; only the values
+// the user actually provided (in-game panel values) should override fresh defaults.
+export function pickUserProvidedStats(
+  stats: CharacterStatMap,
+  statSources: CharacterStatSourceMap,
+): CharacterStatMap {
+  const userStats: CharacterStatMap = {};
+  for (const statKey of CHARACTER_STAT_KEYS) {
+    const value = stats[statKey];
+    if (value !== undefined && statSources[statKey] !== 'catalog_default') {
+      userStats[statKey] = value;
+    }
+  }
+
+  return userStats;
 }
 
 export function buildCharacterStatSources(
