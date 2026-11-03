@@ -33,8 +33,9 @@
   },
   {
     "lightCone": "Today Is Another Peaceful Day",
-    "effects": [],
-    "unmodeled": "After entering battle, increases the wearer's DMG by 0.2%/0.25%/0.3%/0.35%/0.4% per point of Max Energy, up to 160 Energy (depends on the wearer's Max Energy)."
+    "effects": [
+      { "stat": "DMG_BONUS", "values": [0.002, 0.0025, 0.003, 0.0035, 0.004], "condition": "ALWAYS", "target": "WEARER", "scalesWith": "MAX_ENERGY", "scalingCap": 160, "note": "Per point of the wearer's Max Energy, up to 160; active after entering battle." }
+    ]
   },
   {
     "lightCone": "Night on the Milky Way",
@@ -67,9 +68,9 @@
   {
     "lightCone": "An Instant Before A Gaze",
     "effects": [
-      { "stat": "CRIT_DAMAGE", "values": [0.36, 0.42, 0.48, 0.54, 0.6], "condition": "ALWAYS", "target": "WEARER" }
-    ],
-    "unmodeled": "When using Ultimate, Ultimate DMG increases by 0.36%/0.42%/0.48%/0.54%/0.6% per point of Max Energy, up to 180 Energy (depends on the wearer's Max Energy)."
+      { "stat": "CRIT_DAMAGE", "values": [0.36, 0.42, 0.48, 0.54, 0.6], "condition": "ALWAYS", "target": "WEARER" },
+      { "stat": "DMG_BONUS", "values": [0.0036, 0.0042, 0.0048, 0.0054, 0.006], "condition": "CONDITIONAL", "target": "WEARER", "scalesWith": "MAX_ENERGY", "scalingCap": 180, "note": "Ultimate DMG, per point of the wearer's Max Energy, up to 180." }
+    ]
   },
   {
     "lightCone": "The Day The Cosmos Fell",

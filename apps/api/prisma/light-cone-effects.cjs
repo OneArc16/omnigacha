@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const {
   LightConeEffectCondition,
+  LightConeEffectScaling,
   LightConeEffectStat,
   LightConeEffectTarget,
 } = require('@prisma/client');
@@ -17,7 +18,15 @@ const FLAT_STATS = new Set([LightConeEffectStat.SPEED_FLAT]);
 // Some passives exceed 100% (e.g. ATK +128%); the cap only catches "16" written for 16%.
 const MAX_FRACTION_VALUE = 2;
 const ENTRY_KEYS = new Set(['lightCone', 'effects', 'unmodeled']);
-const EFFECT_KEYS = new Set(['stat', 'values', 'condition', 'target', 'note']);
+const EFFECT_KEYS = new Set([
+  'stat',
+  'values',
+  'condition',
+  'target',
+  'scalesWith',
+  'scalingCap',
+  'note',
+]);
 
 function assertKnownKeys(object, allowedKeys, context) {
   const unknownKeys = Object.keys(object).filter(
@@ -72,8 +81,34 @@ function assertEffectValues(effect, context) {
   });
 }
 
+// Scaled effects store values per point of the attribute, applied up to the cap.
+function assertScaling(effect, context) {
+  const hasScaling = effect.scalesWith != null;
+  if (hasScaling !== (effect.scalingCap != null)) {
+    throw new Error(`${context}: scalesWith y scalingCap van juntos.`);
+  }
+  if (!hasScaling) {
+    return;
+  }
+
+  assertEnumValue(
+    LightConeEffectScaling,
+    effect.scalesWith,
+    'scalesWith',
+    context,
+  );
+  if (
+    typeof effect.scalingCap !== 'number' ||
+    !Number.isFinite(effect.scalingCap) ||
+    effect.scalingCap <= 0
+  ) {
+    throw new Error(`${context}: scalingCap debe ser un numero positivo.`);
+  }
+}
+
 function parseEffect(effect, context) {
   assertKnownKeys(effect, EFFECT_KEYS, context);
+  assertScaling(effect, context);
   assertEnumValue(LightConeEffectStat, effect.stat, 'stat', context);
   assertEnumValue(
     LightConeEffectCondition,
@@ -90,6 +125,8 @@ function parseEffect(effect, context) {
     condition: effect.condition,
     target: effect.target,
     values: effect.values,
+    scalesWith: effect.scalesWith ?? null,
+    scalingCap: effect.scalingCap ?? null,
     note: effect.note?.trim() || null,
   };
 }

@@ -95,6 +95,10 @@ enum LightConeEffectTarget {
   ENEMIES
 }
 
+enum LightConeEffectScaling {
+  MAX_ENERGY
+}
+
 enum RelicSetType {
   ARTIFACT
   ORNAMENT
@@ -143,6 +147,7 @@ model Character {
   baseCritRate   Float              @default(0.05)
   baseCritDamage Float              @default(0.5)
   baseSpeed      Int
+  maxEnergy      Int?
   splashArtAssetId Int?              @unique
   portraitAssetId Int?               @unique
   createdAt      DateTime           @default(now())
@@ -241,8 +246,10 @@ model LightConeEffect {
   stat        LightConeEffectStat
   condition   LightConeEffectCondition
   target      LightConeEffectTarget
-  // One value per superimposition, S1..S5.
+  // One value per superimposition, S1..S5; per point of `scalesWith` when set.
   values      Float[]
+  scalesWith  LightConeEffectScaling?
+  scalingCap  Float?
   note        String?
   sortOrder   Int
   createdAt   DateTime                 @default(now())

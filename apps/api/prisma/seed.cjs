@@ -10,6 +10,10 @@ const {
   indexLightConeEffects,
   loadLightConeEffects,
 } = require('./light-cone-effects.cjs');
+const {
+  assertCharacterMaxEnergyCoverage,
+  loadCharacterMaxEnergy,
+} = require('./character-max-energy.cjs');
 
 const prisma = new PrismaClient();
 
@@ -663,6 +667,8 @@ function createTraceRows(characterId, record) {
 async function seedCharacterCatalog() {
   const tagCatalog = buildTagCatalog();
   const characterCatalog = buildCharacterCatalog(tagCatalog);
+  const maxEnergyByName = loadCharacterMaxEnergy();
+  assertCharacterMaxEnergyCoverage(maxEnergyByName, characterCatalog);
   const lightCones = buildLightConeCatalog();
   const lightConeEffectsByName = indexLightConeEffects(loadLightConeEffects(), lightCones);
   const existingCharacters = await prisma.character.findMany({
@@ -737,6 +743,7 @@ async function seedCharacterCatalog() {
         baseCritRate: record.baseCritRate,
         baseCritDamage: record.baseCritDamage,
         baseSpeed: record.baseSpeed,
+        maxEnergy: maxEnergyByName.get(record.name),
       };
 
       const character = record.matchedCharacterId
