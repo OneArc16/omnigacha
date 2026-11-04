@@ -12,7 +12,10 @@ import {
   normalizeUserStatsMap,
   parseCharacterStatSources,
 } from '../characters/character-catalog';
-import { resolveRosterEntryStats } from '../characters/roster-entry-stats';
+import {
+  resolveRosterEntryStats,
+  resolveStoredEntryStats,
+} from '../characters/roster-entry-stats';
 import {
   characterCatalogInclude,
   mapCharacterCatalogRow,
@@ -244,7 +247,7 @@ export class UserCharactersService {
     const characterChanged = nextCharacter.id !== existing.characterId;
     const baseStats = characterChanged
       ? mapCharacterCatalogRow(nextCharacter).defaultStats
-      : this.mapUserCharacterRow(existing).stats;
+      : resolveStoredEntryStats(existing);
     const overrideStats = this.extractStatsOverride(dto);
 
     if (Object.keys(overrideStats).length === 0) {

@@ -255,6 +255,39 @@ describe('UserCharactersService stat persistence', () => {
     expect(data.stats).toMatchObject({ atk: 2100, speed: 134, crit_rate: 0.6 });
   });
 
+  // Effective stats (with the cone) are computed on read; writes keep the stored snapshot.
+  it('persists the stored stats, not the cone-inclusive ones, on an update without overrides', async () => {
+    const { service, prisma } = createService(rosterRow());
+
+    await service.update(9, 5, { level: 70 });
+
+    const data = prisma.userCharacter.update.mock.calls[0][0].data;
+    expect(data.stats).toEqual({
+      hp: 1000,
+      atk: 2100,
+      def: 450,
+      speed: 134,
+      crit_rate: 0.05,
+      crit_damage: 0.5,
+      break_effect: 0,
+      energy_regen_rate: 0,
+      effect_hit_rate: 0,
+      effect_res: 0,
+      elemental_dmg_bonus: 0,
+    });
+    expect(data).toMatchObject({ hp: 1000, def: 450, atk: 2100 });
+  });
+
+  it('keeps the other stored stats when one stat is overridden', async () => {
+    const { service, prisma } = createService(rosterRow());
+
+    await service.update(9, 5, { stats: { crit_rate: 0.6 } });
+
+    const data = prisma.userCharacter.update.mock.calls[0][0].data;
+    expect(data.stats).toMatchObject({ hp: 1000, def: 450, crit_rate: 0.6 });
+    expect(data).toMatchObject({ hp: 1000, def: 450, critRate: 0.6 });
+  });
+
   it('stores cone-less catalog defaults with sources on create', async () => {
     const { service, prisma } = createService(rosterRow());
 

@@ -73,6 +73,18 @@ export function resolveRosterEntryStats(
   };
 }
 
+// Stats exactly as stored for the entry (cone-less catalog defaults filled with
+// the stored values). Writes start from this snapshot so an update never bakes
+// computed, cone-inclusive values into storage.
+export function resolveStoredEntryStats(
+  entry: RosterEntryStatsInput,
+): CharacterStatMap {
+  return mergeCharacterStats(buildCharacterDefaultStats(entry.character), {
+    ...readLegacyStats(entry),
+    ...parseStoredStats(entry.stats),
+  });
+}
+
 function readLegacyStats(entry: RosterEntryStatsInput): CharacterStatMap {
   return normalizeUserStatsMap({
     hp: entry.hp ?? undefined,
