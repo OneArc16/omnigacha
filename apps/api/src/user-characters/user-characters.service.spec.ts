@@ -1,132 +1,17 @@
-import { TraceStatKey } from '@prisma/client';
+import {
+  createRosterPrisma,
+  IN_THE_NIGHT,
+  ROSTER_STAT_CASES,
+  rosterRow,
+  type RosterRow,
+  STORED_SOURCES,
+} from '../../test/helpers/roster-fixtures';
 import { resolveRosterEntryStats } from '../characters/roster-entry-stats';
-import { PrismaService } from '../prisma/prisma.service';
 import { UserCharactersService } from './user-characters.service';
 
-const CREATED_AT = new Date('2026-11-01T00:00:00.000Z');
-
-// Character base 1000 HP / 600 ATK / 450 DEF / 100 SPD with a +28% ATK trace.
-const CHARACTER = {
-  id: 1,
-  name: 'Alpha',
-  slug: 'alpha',
-  element: 'Fire',
-  path: 'Hunt',
-  role: 'DPS',
-  rarity: 5,
-  gameVersion: '3.8',
-  status: 'PUBLISHED',
-  baseHp: 1000,
-  baseAtk: 600,
-  baseDef: 450,
-  baseCritRate: 0.05,
-  baseCritDamage: 0.5,
-  baseSpeed: 100,
-  maxEnergy: 120,
-  splashArtAssetId: null,
-  portraitAssetId: null,
-  splashArtAsset: null,
-  portraitAsset: null,
-  createdAt: CREATED_AT,
-  updatedAt: CREATED_AT,
-  aliases: [],
-  tags: [],
-  traceStats: [
-    {
-      id: 1,
-      characterId: 1,
-      statKey: TraceStatKey.ATK_PERCENT,
-      value: 0.28,
-    },
-  ],
-};
-
-// In the Night: Lv80 HP 1058 / ATK 582 / DEF 463.
-const IN_THE_NIGHT = {
-  id: 10,
-  name: 'In the Night',
-  path: 'Hunt',
-  rarity: 5,
-  baseHp: 1058,
-  baseAtk: 582,
-  baseDef: 463,
-};
-
-const STORED_SOURCES = {
-  hp: 'catalog_default',
-  atk: 'user_input',
-  def: 'catalog_default',
-  speed: 'legacy_migrated',
-  crit_rate: 'catalog_default',
-  crit_damage: 'catalog_default',
-};
-
-type RosterRow = Record<string, unknown> & {
-  id: number;
-  lightCone: typeof IN_THE_NIGHT | Record<string, unknown> | null;
-};
-
-function rosterRow(overrides: Partial<RosterRow> = {}): RosterRow {
-  return {
-    id: 5,
-    userId: 9,
-    characterId: 1,
-    lightConeId: 10,
-    lightConeName: null,
-    lightConeLevel: 60,
-    level: 80,
-    eidolon: 0,
-    stats: {
-      hp: 1000,
-      atk: 2100,
-      def: 450,
-      speed: 134,
-      crit_rate: 0.05,
-      crit_damage: 0.5,
-    },
-    statSources: STORED_SOURCES,
-    hp: 1000,
-    atk: 2100,
-    def: 450,
-    critRate: 0.05,
-    critDamage: 0.5,
-    breakEffect: null,
-    energyRegenRate: null,
-    effectHitRate: null,
-    effectRes: null,
-    elementalDmgBonus: null,
-    speed: 134,
-    createdAt: CREATED_AT,
-    updatedAt: CREATED_AT,
-    user: { id: 9, name: 'Tester', email: 'tester@example.com' },
-    character: CHARACTER,
-    lightCone: IN_THE_NIGHT,
-    ...overrides,
-  };
-}
-
-type FindArgs = { include: { lightCone: unknown } };
-type WriteArgs = { data: Record<string, unknown> };
-
 function createService(row: RosterRow) {
-  const persisted = ({ data }: WriteArgs) =>
-    Promise.resolve({ ...row, ...data });
-  const prisma = {
-    userCharacter: {
-      findFirst: jest.fn<Promise<RosterRow>, [FindArgs]>(() =>
-        Promise.resolve(row),
-      ),
-      findMany: jest.fn<Promise<RosterRow[]>, [FindArgs]>(() =>
-        Promise.resolve([row]),
-      ),
-      create: jest.fn(persisted),
-      update: jest.fn(persisted),
-    },
-    character: { findUnique: jest.fn(() => Promise.resolve(CHARACTER)) },
-    lightCone: { findUnique: jest.fn(() => Promise.resolve(IN_THE_NIGHT)) },
-  };
-  const service = new UserCharactersService(prisma as unknown as PrismaService);
-  return { service, prisma };
+  const { prisma, prismaService } = createRosterPrisma(row);
+  return { service: new UserCharactersService(prismaService), prisma };
 }
 
 describe('UserCharactersService roster mapping', () => {
@@ -228,6 +113,40 @@ describe('UserCharactersService roster mapping', () => {
       speed: 134,
     });
   });
+});
+
+describe('UserCharactersService stored stats on update', () => {
+  const STORED_COLUMNS = [
+    'hp',
+    'atk',
+    'def',
+    'speed',
+    'critRate',
+    'critDamage',
+  ];
+
+  // Effective stats are computed on read; an update must never rewrite what is stored.
+  it.each(ROSTER_STAT_CASES)(
+    'are kept as stored for an entry with %s',
+    async (_label, overrides) => {
+      const row = rosterRow(overrides);
+      const storedStats = row.stats as Record<string, number>;
+
+      for (const dto of [
+        { level: 70 },
+        { lightConeId: 10, lightConeLevel: 80 },
+      ]) {
+        const { service, prisma } = createService(row);
+        await service.update(9, 5, dto);
+
+        const data = prisma.userCharacter.update.mock.calls[0][0].data;
+        expect(data.stats).toMatchObject(storedStats);
+        for (const column of STORED_COLUMNS) {
+          expect(data[column]).toBe(row[column]);
+        }
+      }
+    },
+  );
 });
 
 describe('UserCharactersService stat persistence', () => {
