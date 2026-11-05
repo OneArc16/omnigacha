@@ -5,17 +5,26 @@ import {
 } from '../analysis/light-cone-base-stats';
 import {
   buildCharacterDefaultStats,
+  buildCharacterStatSources,
   type CharacterStatKey,
   type CharacterStatMap,
+  type CharacterStatSourceMap,
   mergeCharacterStats,
   normalizeUserStatsMap,
   parseCharacterStatSources,
   pickUserProvidedStats,
 } from './character-catalog';
 
+// The stored fields of a roster entry: only the stats the user provided and
+// their sources (`user_input` / `legacy_migrated`).
+export type StoredUserStatsInput = {
+  stats: Prisma.JsonValue | null;
+  statSources: unknown;
+};
+
 // The fields of a roster entry (UserCharacter row with its character and
 // equipped catalog cone) that decide its effective stats.
-export type RosterEntryStatsInput = {
+export type RosterEntryStatsInput = StoredUserStatsInput & {
   character: Omit<
     Parameters<typeof buildCharacterDefaultStats>[0],
     'lightConeBaseStats'
@@ -26,32 +35,26 @@ export type RosterEntryStatsInput = {
     baseDef: number | null;
   } | null;
   lightConeLevel: number | null;
-  stats: Prisma.JsonValue | null;
-  statSources: unknown;
-  hp: number | null;
-  atk: number;
-  def: number | null;
-  speed: number;
-  critRate: number;
-  critDamage: number;
-  breakEffect: number | null;
-  energyRegenRate: number | null;
-  effectHitRate: number | null;
-  effectRes: number | null;
-  elementalDmgBonus: number | null;
+};
+
+export type StoredUserStats = {
+  stats: CharacterStatMap;
+  statSources: CharacterStatSourceMap;
 };
 
 export type RosterEntryStats = {
   stats: CharacterStatMap;
+  // Complete map: the stored source of each user-provided stat and
+  // `catalog_default` for every stat derived from the catalog.
+  statSources: CharacterStatSourceMap;
   // Equipped catalog cone base stats at its level; null without a catalog cone
   // or when the cone has no known base stats.
   lightConeBaseStats: LightConeBaseStats | null;
 };
 
 // Effective stats of a roster entry: catalog defaults (character base + equipped
-// cone base, then % traces) overridden by the values the user provided. Stored
-// `catalog_default` values are stale snapshots, so fresh defaults replace them;
-// user panel values already include the cone, so they are kept as stored.
+// cone base, then % traces) overridden by the values the user provided. User
+// panel values already include the cone, so they are kept as stored.
 export function resolveRosterEntryStats(
   entry: RosterEntryStatsInput,
 ): RosterEntryStats {
@@ -62,43 +65,41 @@ export function resolveRosterEntryStats(
     ...entry.character,
     lightConeBaseStats,
   });
-  const userStats = pickUserProvidedStats(
-    { ...readLegacyStats(entry), ...parseStoredStats(entry.stats) },
-    parseCharacterStatSources(entry.statSources),
-  );
+  const userStats = readStoredUserStats(entry);
+  const defaultSources = buildCharacterStatSources(defaultStats, null);
+  for (const statKey of Object.keys(userStats.stats) as CharacterStatKey[]) {
+    delete defaultSources[statKey];
+  }
 
   return {
-    stats: mergeCharacterStats(defaultStats, userStats),
+    stats: mergeCharacterStats(defaultStats, userStats.stats),
+    statSources: { ...defaultSources, ...userStats.statSources },
     lightConeBaseStats,
   };
 }
 
-// Stats exactly as stored for the entry (cone-less catalog defaults filled with
-// the stored values). Writes start from this snapshot so an update never bakes
-// computed, cone-inclusive values into storage.
-export function resolveStoredEntryStats(
-  entry: RosterEntryStatsInput,
-): CharacterStatMap {
-  return mergeCharacterStats(buildCharacterDefaultStats(entry.character), {
-    ...readLegacyStats(entry),
-    ...parseStoredStats(entry.stats),
-  });
-}
+// The user-provided stats stored for an entry with their sources. Rows saved
+// before catalog defaults stopped being persisted may still carry
+// `catalog_default` snapshots; those are dropped so fresh defaults apply on
+// read and writes never carry them forward. Values stored without a source are
+// user-provided.
+export function readStoredUserStats(
+  entry: StoredUserStatsInput,
+): StoredUserStats {
+  const storedSources = parseCharacterStatSources(entry.statSources);
+  const stats = pickUserProvidedStats(
+    parseStoredStats(entry.stats),
+    storedSources,
+  );
+  const statSources: CharacterStatSourceMap = {};
+  for (const statKey of Object.keys(stats) as CharacterStatKey[]) {
+    const source = storedSources[statKey];
+    if (source) {
+      statSources[statKey] = source;
+    }
+  }
 
-function readLegacyStats(entry: RosterEntryStatsInput): CharacterStatMap {
-  return normalizeUserStatsMap({
-    hp: entry.hp ?? undefined,
-    atk: entry.atk,
-    def: entry.def ?? undefined,
-    speed: entry.speed,
-    crit_rate: entry.critRate,
-    crit_damage: entry.critDamage,
-    break_effect: entry.breakEffect ?? undefined,
-    energy_regen_rate: entry.energyRegenRate ?? undefined,
-    effect_hit_rate: entry.effectHitRate ?? undefined,
-    effect_res: entry.effectRes ?? undefined,
-    elemental_dmg_bonus: entry.elementalDmgBonus ?? undefined,
-  });
+  return { stats, statSources };
 }
 
 function parseStoredStats(rawStats: Prisma.JsonValue | null): CharacterStatMap {

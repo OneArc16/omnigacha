@@ -58,14 +58,43 @@ export const IN_THE_NIGHT = {
   baseDef: 463,
 };
 
+/** User-provided stats stored for the entry; they differ from the catalog defaults. */
+export const STORED_STATS = { atk: 2100, speed: 134 };
+
 export const STORED_SOURCES = {
+  atk: 'user_input',
+  speed: 'legacy_migrated',
+};
+
+/** Response statSources: stored sources for user stats, catalog_default for the rest. */
+export const RESPONSE_SOURCES = {
   hp: 'catalog_default',
   atk: 'user_input',
   def: 'catalog_default',
   speed: 'legacy_migrated',
   crit_rate: 'catalog_default',
   crit_damage: 'catalog_default',
+  break_effect: 'catalog_default',
+  energy_regen_rate: 'catalog_default',
+  effect_hit_rate: 'catalog_default',
+  effect_res: 'catalog_default',
+  elemental_dmg_bonus: 'catalog_default',
 };
+
+/** The flat stat columns and API fields removed in favour of `stats`. */
+export const REMOVED_STAT_FIELDS = [
+  'hp',
+  'atk',
+  'def',
+  'speed',
+  'critRate',
+  'critDamage',
+  'breakEffect',
+  'energyRegenRate',
+  'effectHitRate',
+  'effectRes',
+  'elementalDmgBonus',
+];
 
 export type RosterRow = Record<string, unknown> & {
   id: number;
@@ -85,26 +114,8 @@ export function rosterRow(overrides: Partial<RosterRow> = {}): RosterRow {
     lightConeLevel: 60,
     level: 80,
     eidolon: 0,
-    stats: {
-      hp: 1000,
-      atk: 2100,
-      def: 450,
-      speed: 134,
-      crit_rate: 0.05,
-      crit_damage: 0.5,
-    },
+    stats: STORED_STATS,
     statSources: STORED_SOURCES,
-    hp: 1000,
-    atk: 2100,
-    def: 450,
-    critRate: 0.05,
-    critDamage: 0.5,
-    breakEffect: null,
-    energyRegenRate: null,
-    effectHitRate: null,
-    effectRes: null,
-    elementalDmgBonus: null,
-    speed: 134,
     createdAt: CREATED_AT,
     updatedAt: CREATED_AT,
     user: { id: 9, name: 'Tester', email: 'tester@example.com' },
@@ -139,13 +150,18 @@ export const ROSTER_STAT_CASES: Array<[string, Partial<RosterRow>]> = [
     },
   ],
   ['a cone with unknown level', { lightConeLevel: null }],
-  ['only user-provided stats', { statSources: sourcesOf('user_input') }],
-  // Stored values are stale snapshots that differ from fresh defaults with the cone.
+  ['only user_input sources', { statSources: sourcesOf('user_input') }],
+  // A user HP equal to the cone-less default must win over the cone-inclusive default.
   [
-    'only catalog defaults stored as stale snapshots',
-    { statSources: sourcesOf('catalog_default') },
+    'user HP/DEF values below the cone-inclusive defaults',
+    {
+      stats: { ...STORED_STATS, hp: 1000, def: 450 },
+      statSources: { ...STORED_SOURCES, hp: 'user_input', def: 'user_input' },
+    },
   ],
-  ['a legacy row without recorded sources', { statSources: {} }],
+  ['no stored user stats', { stats: {}, statSources: {} }],
+  ['null stats and sources', { stats: null, statSources: null }],
+  ['user stats without recorded sources', { statSources: {} }],
 ];
 
 type FindArgs = { include: { lightCone: unknown } };
@@ -169,7 +185,12 @@ export function createRosterPrisma(row: RosterRow) {
       create: jest.fn(persisted),
       update: jest.fn(persisted),
     },
-    character: { findUnique: jest.fn(() => Promise.resolve(CHARACTER)) },
+    // Any requested id resolves to CHARACTER's stats under that id.
+    character: {
+      findUnique: jest.fn((args: { where: { id: number } }) =>
+        Promise.resolve({ ...CHARACTER, id: args.where.id }),
+      ),
+    },
     lightCone: { findUnique: jest.fn(() => Promise.resolve(IN_THE_NIGHT)) },
     characterSynergy: { findMany: jest.fn(() => Promise.resolve([])) },
     simulation: { create: jest.fn(() => Promise.resolve({})) },

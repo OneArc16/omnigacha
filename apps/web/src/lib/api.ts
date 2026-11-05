@@ -456,17 +456,7 @@ export type UserCharacter = {
   lightConeId?: number | null;
   lightConeName?: string;
   lightConeLevel?: number;
-  hp?: number | null;
-  atk: number;
-  def?: number | null;
-  critRate: number;
-  critDamage: number;
-  breakEffect?: number | null;
-  energyRegenRate?: number | null;
-  effectHitRate?: number | null;
-  effectRes?: number | null;
-  elementalDmgBonus?: number | null;
-  speed: number;
+  /** Effective stats: catalog defaults with the cone, overridden by user values. */
   stats: CharacterStatsMap;
   statSources: Partial<
     Record<CharacterStatKey, "catalog_default" | "user_input" | "legacy_migrated">

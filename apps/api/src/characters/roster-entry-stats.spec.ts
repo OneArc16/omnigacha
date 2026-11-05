@@ -50,6 +50,7 @@ const ALL_CATALOG_DEFAULT = {
   elemental_dmg_bonus: 'catalog_default',
 };
 
+// Rows store only the stats the user provided; this one provided none.
 function entry(
   overrides: Partial<RosterEntryStatsInput>,
 ): RosterEntryStatsInput {
@@ -57,25 +58,14 @@ function entry(
     character: CHARACTER,
     lightCone: null,
     lightConeLevel: null,
-    stats: DEFAULTS_WITHOUT_CONE,
-    statSources: ALL_CATALOG_DEFAULT,
-    hp: 1000,
-    atk: 768,
-    def: 450,
-    speed: 100,
-    critRate: 0.17,
-    critDamage: 0.5,
-    breakEffect: 0,
-    energyRegenRate: 0,
-    effectHitRate: 0,
-    effectRes: 0,
-    elementalDmgBonus: 0,
+    stats: {},
+    statSources: {},
     ...overrides,
   };
 }
 
 describe('resolveRosterEntryStats', () => {
-  it('adds the equipped cone base stats to catalog_default stats', () => {
+  it('adds the equipped cone base stats to the catalog defaults', () => {
     const result = resolveRosterEntryStats(
       entry({ lightCone: IN_THE_NIGHT, lightConeLevel: 80 }),
     );
@@ -95,18 +85,8 @@ describe('resolveRosterEntryStats', () => {
       entry({
         lightCone: IN_THE_NIGHT,
         lightConeLevel: 80,
-        stats: {
-          ...DEFAULTS_WITHOUT_CONE,
-          atk: 2100,
-          speed: 134,
-          crit_damage: 1.5,
-        },
-        statSources: {
-          ...ALL_CATALOG_DEFAULT,
-          atk: 'user_input',
-          speed: 'legacy_migrated',
-          crit_damage: undefined,
-        },
+        stats: { atk: 2100, speed: 134, crit_damage: 1.5 },
+        statSources: { atk: 'user_input', speed: 'legacy_migrated' },
       }),
     );
 
@@ -120,36 +100,66 @@ describe('resolveRosterEntryStats', () => {
     });
   });
 
-  it('uses legacy columns as user values when the row has no stats JSON', () => {
+  it('returns the catalog defaults with the cone when the row has null stats', () => {
     const result = resolveRosterEntryStats(
       entry({
         lightCone: IN_THE_NIGHT,
         lightConeLevel: 80,
         stats: null,
         statSources: null,
-        hp: null,
-        atk: 1500,
-        def: null,
-        speed: 120,
-        critRate: 0.3,
-        critDamage: 1.2,
-        breakEffect: null,
-        energyRegenRate: null,
-        effectHitRate: null,
-        effectRes: null,
-        elementalDmgBonus: null,
       }),
     );
 
     expect(result.stats).toEqual({
       ...DEFAULTS_WITHOUT_CONE,
       hp: 2058,
-      atk: 1500,
+      atk: 1513,
       def: 913,
-      speed: 120,
-      crit_rate: 0.3,
-      crit_damage: 1.2,
     });
+    expect(result.statSources).toEqual(ALL_CATALOG_DEFAULT);
+  });
+
+  // Rows saved before the migration may still carry catalog_default snapshots.
+  it('replaces stored catalog_default snapshots with fresh defaults', () => {
+    const result = resolveRosterEntryStats(
+      entry({
+        lightCone: IN_THE_NIGHT,
+        lightConeLevel: 80,
+        stats: { ...DEFAULTS_WITHOUT_CONE, atk: 2100 },
+        statSources: { ...ALL_CATALOG_DEFAULT, atk: 'user_input' },
+      }),
+    );
+
+    expect(result.stats).toEqual({
+      ...DEFAULTS_WITHOUT_CONE,
+      hp: 2058,
+      atk: 2100,
+      def: 913,
+    });
+  });
+
+  it('returns stored sources for user stats and catalog_default for the rest', () => {
+    const result = resolveRosterEntryStats(
+      entry({
+        stats: { atk: 2100, speed: 134 },
+        statSources: { atk: 'user_input', speed: 'legacy_migrated' },
+      }),
+    );
+
+    expect(result.statSources).toEqual({
+      ...ALL_CATALOG_DEFAULT,
+      atk: 'user_input',
+      speed: 'legacy_migrated',
+    });
+  });
+
+  it('leaves no source for user stats stored without one', () => {
+    const result = resolveRosterEntryStats(
+      entry({ stats: { atk: 2100 }, statSources: {} }),
+    );
+
+    expect(result.statSources).not.toHaveProperty('atk');
+    expect(result.statSources).toMatchObject({ hp: 'catalog_default' });
   });
 
   it('equals the cone-less catalog defaults without a cone', () => {

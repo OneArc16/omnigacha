@@ -10,16 +10,15 @@ import {
   type CharacterStatSourceMap,
   mergeCharacterStats,
   normalizeUserStatsMap,
-  parseCharacterStatSources,
 } from '../characters/character-catalog';
 import {
+  readStoredUserStats,
   resolveRosterEntryStats,
-  resolveStoredEntryStats,
+  type StoredUserStats,
 } from '../characters/roster-entry-stats';
 import {
   characterCatalogInclude,
   mapCharacterCatalogRow,
-  type CharacterCatalogRow,
 } from '../characters/character-presenter';
 import { paginateByCursor } from '../common/cursor-pagination';
 import { CursorPaginationQueryDto } from '../common/dto/cursor-pagination-query.dto';
@@ -56,14 +55,12 @@ export class UserCharactersService {
 
   async create(userId: number, dto: CreateUserCharacterDto) {
     try {
-      const character = await this.getCharacterCatalogRow(dto.characterId);
-
       await this.assertLightConeCompatibility(
         dto.characterId,
         dto.lightConeId ?? null,
       );
 
-      const { stats, statSources } = this.resolveStatsForCreate(character, dto);
+      const statsData = this.resolveStatsForCreate(dto);
 
       const created = await this.prisma.userCharacter.create({
         data: {
@@ -73,7 +70,7 @@ export class UserCharactersService {
           eidolon: dto.eidolon,
           lightConeId: dto.lightConeId ?? null,
           lightConeLevel: dto.lightConeId ? (dto.lightConeLevel ?? null) : null,
-          ...this.toPersistenceStats(stats, statSources),
+          ...statsData,
         },
         include: userCharacterInclude,
       });
@@ -123,10 +120,9 @@ export class UserCharactersService {
         nextLightConeId ?? null,
       );
 
-      const nextCharacter = await this.getCharacterCatalogRow(nextCharacterId);
-      const { stats, statSources } = this.resolveStatsForUpdate(
+      const statsData = this.resolveStatsForUpdate(
         existing,
-        nextCharacter,
+        nextCharacterId,
         dto,
       );
 
@@ -138,7 +134,7 @@ export class UserCharactersService {
           eidolon: dto.eidolon ?? existing.eidolon,
           lightConeId: nextLightConeId ?? null,
           lightConeLevel: nextLightConeLevel ?? null,
-          ...this.toPersistenceStats(stats, statSources),
+          ...statsData,
         },
         include: userCharacterInclude,
       });
@@ -172,22 +168,10 @@ export class UserCharactersService {
     return record;
   }
 
-  private async getCharacterCatalogRow(characterId: number) {
-    const character = await this.prisma.character.findUnique({
-      where: { id: characterId },
-      include: characterCatalogInclude,
-    });
-
-    if (!character) {
-      throw new NotFoundException('Character not found');
-    }
-
-    return character;
-  }
-
   private mapUserCharacterRow(row: UserCharacterRow) {
     const character = mapCharacterCatalogRow(row.character);
-    const { stats, lightConeBaseStats } = resolveRosterEntryStats(row);
+    const { stats, statSources, lightConeBaseStats } =
+      resolveRosterEntryStats(row);
 
     return {
       id: row.id,
@@ -198,19 +182,8 @@ export class UserCharactersService {
       lightConeLevel: row.lightConeLevel,
       level: row.level,
       eidolon: row.eidolon,
-      hp: row.hp,
-      atk: row.atk,
-      def: row.def,
-      critRate: row.critRate,
-      critDamage: row.critDamage,
-      breakEffect: row.breakEffect,
-      energyRegenRate: row.energyRegenRate,
-      effectHitRate: row.effectHitRate,
-      effectRes: row.effectRes,
-      elementalDmgBonus: row.elementalDmgBonus,
-      speed: row.speed,
       stats,
-      statSources: parseCharacterStatSources(row.statSources),
+      statSources,
       lightCone: row.lightCone,
       lightConeStats: lightConeBaseStats
         ? {
@@ -223,83 +196,44 @@ export class UserCharactersService {
     };
   }
 
-  private resolveStatsForCreate(
-    character: CharacterCatalogRow,
-    dto: CreateUserCharacterDto,
-  ) {
-    const baseStats = mapCharacterCatalogRow(character).defaultStats;
+  // Only the stats the user provided are stored; catalog defaults are derived
+  // on read. Create stores the request overrides as user_input.
+  private resolveStatsForCreate(dto: CreateUserCharacterDto) {
     const overrideStats = this.extractStatsOverride(dto);
-    const stats = mergeCharacterStats(baseStats, overrideStats);
-    const statSources = buildCharacterStatSources(
-      baseStats,
-      overrideStats,
-      'user_input',
-    );
 
-    return { stats, statSources };
+    return this.toPersistenceStats(
+      overrideStats,
+      buildCharacterStatSources({}, overrideStats, 'user_input'),
+    );
   }
 
+  // Same character: overrides merge into the stored user stats. Changed
+  // character: the previous user stats no longer apply, so only the request
+  // overrides are stored.
   private resolveStatsForUpdate(
     existing: UserCharacterRow,
-    nextCharacter: CharacterCatalogRow,
+    nextCharacterId: number,
     dto: UpdateUserCharacterDto,
   ) {
-    const characterChanged = nextCharacter.id !== existing.characterId;
-    const baseStats = characterChanged
-      ? mapCharacterCatalogRow(nextCharacter).defaultStats
-      : resolveStoredEntryStats(existing);
     const overrideStats = this.extractStatsOverride(dto);
+    const stored: StoredUserStats =
+      nextCharacterId === existing.characterId
+        ? readStoredUserStats(existing)
+        : { stats: {}, statSources: {} };
 
-    if (Object.keys(overrideStats).length === 0) {
-      return {
-        stats: baseStats,
-        statSources: characterChanged
-          ? buildCharacterStatSources(baseStats, null)
-          : parseCharacterStatSources(existing.statSources),
-      };
-    }
-
-    const stats = mergeCharacterStats(baseStats, overrideStats);
-    const statSources = characterChanged
-      ? buildCharacterStatSources(baseStats, overrideStats, 'user_input')
-      : {
-          ...parseCharacterStatSources(existing.statSources),
-          ...buildCharacterStatSources({}, overrideStats, 'user_input'),
-        };
-
-    return { stats, statSources };
+    return this.toPersistenceStats(
+      mergeCharacterStats(stored.stats, overrideStats),
+      {
+        ...stored.statSources,
+        ...buildCharacterStatSources({}, overrideStats, 'user_input'),
+      },
+    );
   }
 
   private extractStatsOverride(
     dto: Partial<CreateUserCharacterDto>,
   ): CharacterStatMap {
-    if (dto.stats) {
-      return normalizeUserStatsMap(dto.stats);
-    }
-
-    const legacyStats: CharacterStatMap = {};
-
-    if (dto.hp !== undefined) legacyStats.hp = dto.hp;
-    if (dto.atk !== undefined) legacyStats.atk = dto.atk;
-    if (dto.def !== undefined) legacyStats.def = dto.def;
-    if (dto.speed !== undefined) legacyStats.speed = dto.speed;
-    if (dto.critRate !== undefined) legacyStats.crit_rate = dto.critRate;
-    if (dto.critDamage !== undefined) legacyStats.crit_damage = dto.critDamage;
-    if (dto.breakEffect !== undefined) {
-      legacyStats.break_effect = dto.breakEffect;
-    }
-    if (dto.energyRegenRate !== undefined) {
-      legacyStats.energy_regen_rate = dto.energyRegenRate;
-    }
-    if (dto.effectHitRate !== undefined) {
-      legacyStats.effect_hit_rate = dto.effectHitRate;
-    }
-    if (dto.effectRes !== undefined) legacyStats.effect_res = dto.effectRes;
-    if (dto.elementalDmgBonus !== undefined) {
-      legacyStats.elemental_dmg_bonus = dto.elementalDmgBonus;
-    }
-
-    return normalizeUserStatsMap(legacyStats);
+    return dto.stats ? normalizeUserStatsMap(dto.stats) : {};
   }
 
   private toPersistenceStats(
@@ -309,17 +243,6 @@ export class UserCharactersService {
     return {
       stats: stats as Prisma.InputJsonValue,
       statSources: statSources as Prisma.InputJsonValue,
-      hp: stats.hp ?? null,
-      atk: stats.atk ?? 0,
-      def: stats.def ?? null,
-      critRate: stats.crit_rate ?? 0,
-      critDamage: stats.crit_damage ?? 0,
-      breakEffect: stats.break_effect ?? null,
-      energyRegenRate: stats.energy_regen_rate ?? null,
-      effectHitRate: stats.effect_hit_rate ?? null,
-      effectRes: stats.effect_res ?? null,
-      elementalDmgBonus: stats.elemental_dmg_bonus ?? null,
-      speed: stats.speed ?? 0,
     };
   }
 

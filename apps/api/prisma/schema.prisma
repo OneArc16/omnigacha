@@ -346,17 +346,6 @@ model UserCharacter {
   lightConeLevel   Int?
   stats            Json?
   statSources      Json?
-  hp               Int?
-  atk              Int
-  def              Int?
-  critRate         Float
-  critDamage       Float
-  breakEffect      Float?
-  energyRegenRate  Float?
-  effectHitRate    Float?
-  effectRes        Float?
-  elementalDmgBonus Float?
-  speed            Int
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 

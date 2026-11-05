@@ -27,8 +27,8 @@ type UserCharacterResponse = {
   character: {
     id: number;
   };
-  atk: number;
-  speed: number;
+  stats: { atk: number; speed: number };
+  statSources: { atk: string; speed: string };
 };
 
 type RecommendationResponse = {
@@ -295,10 +295,12 @@ describe('Phase 18 MVP flow (e2e)', () => {
         characterId: ownedCharacterAId,
         level: 80,
         eidolon: 0,
-        atk: 3120,
-        critRate: 0.55,
-        critDamage: 1.55,
-        speed: 138,
+        stats: {
+          atk: 3120,
+          crit_rate: 0.55,
+          crit_damage: 1.55,
+          speed: 138,
+        },
       })
       .expect(201);
 
@@ -313,10 +315,12 @@ describe('Phase 18 MVP flow (e2e)', () => {
         characterId: ownedCharacterBId,
         level: 80,
         eidolon: 0,
-        atk: 1800,
-        critRate: 0.2,
-        critDamage: 0.9,
-        speed: 144,
+        stats: {
+          atk: 1800,
+          crit_rate: 0.2,
+          crit_damage: 0.9,
+          speed: 144,
+        },
       })
       .expect(201);
 
@@ -328,14 +332,14 @@ describe('Phase 18 MVP flow (e2e)', () => {
       .patch(`/user-characters/${userCharacterAId}`)
       .set('Authorization', `Bearer ${accessToken}`)
       .send({
-        atk: 3250,
-        speed: 142,
+        stats: { atk: 3250, speed: 142 },
       })
       .expect(200);
 
     const updatedA = updateOwnedAResponse.body as UserCharacterResponse;
-    expect(updatedA.atk).toBe(3250);
-    expect(updatedA.speed).toBe(142);
+    expect(updatedA.stats.atk).toBe(3250);
+    expect(updatedA.stats.speed).toBe(142);
+    expect(updatedA.statSources.atk).toBe('user_input');
 
     const recommendResponse = await request(httpApp())
       .post('/simulations/recommend')

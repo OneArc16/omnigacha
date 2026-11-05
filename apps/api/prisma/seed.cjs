@@ -486,55 +486,6 @@ function buildExistingCharacterLookup(existingCharacters) {
   return lookup;
 }
 
-function buildDefaultFinalStats(record) {
-  const stats = {
-    hp: record.baseHp,
-    atk: record.baseAtk,
-    def: record.baseDef,
-    speed: record.baseSpeed,
-    crit_rate: record.baseCritRate,
-    crit_damage: record.baseCritDamage,
-    break_effect: 0,
-    energy_regen_rate: 0,
-    effect_hit_rate: 0,
-    effect_res: 0,
-    elemental_dmg_bonus: 0,
-  };
-
-  for (const traceStat of record.traceStats) {
-    switch (traceStat.statKey) {
-      case TraceStatKey.SPEED_FLAT:
-        stats.speed += traceStat.value;
-        break;
-      case TraceStatKey.CRIT_RATE:
-        stats.crit_rate += traceStat.value;
-        break;
-      case TraceStatKey.CRIT_DAMAGE:
-        stats.crit_damage += traceStat.value;
-        break;
-      case TraceStatKey.BREAK_EFFECT:
-        stats.break_effect += traceStat.value;
-        break;
-      case TraceStatKey.ENERGY_REGEN_RATE:
-        stats.energy_regen_rate += traceStat.value;
-        break;
-      case TraceStatKey.EFFECT_HIT_RATE:
-        stats.effect_hit_rate += traceStat.value;
-        break;
-      case TraceStatKey.EFFECT_RES:
-        stats.effect_res += traceStat.value;
-        break;
-      case TraceStatKey.ELEMENTAL_DMG_BONUS:
-        stats.elemental_dmg_bonus += traceStat.value;
-        break;
-      default:
-        break;
-    }
-  }
-
-  return normalizeStatsMap(stats);
-}
-
 function parseJsonObject(rawValue) {
   if (!rawValue || typeof rawValue !== 'object' || Array.isArray(rawValue)) {
     return {};
@@ -543,48 +494,28 @@ function parseJsonObject(rawValue) {
   return rawValue;
 }
 
-function buildLegacyOverrideStats(userCharacter) {
-  return normalizeStatsMap({
-    hp: userCharacter.hp ?? undefined,
-    atk: userCharacter.atk,
-    def: userCharacter.def ?? undefined,
-    speed: userCharacter.speed,
-    crit_rate: userCharacter.critRate,
-    crit_damage: userCharacter.critDamage,
-    break_effect: userCharacter.breakEffect ?? undefined,
-    energy_regen_rate: userCharacter.energyRegenRate ?? undefined,
-    effect_hit_rate: userCharacter.effectHitRate ?? undefined,
-    effect_res: userCharacter.effectRes ?? undefined,
-    elemental_dmg_bonus: userCharacter.elementalDmgBonus ?? undefined,
-  });
-}
+// Roster entries store only the stats the user provided; catalog defaults are
+// derived on read. Keeps the user-provided keys (any source but catalog_default,
+// including values stored without a source) and their sources.
+function pickStoredUserStats(userCharacter) {
+  const storedStats = normalizeStatsMap(parseJsonObject(userCharacter.stats));
+  const storedSources = parseJsonObject(userCharacter.statSources);
+  const stats = {};
+  const statSources = {};
 
-function buildCatalogSourceMap(baseStats) {
-  const sources = {};
+  for (const [statKey, value] of Object.entries(storedStats)) {
+    const source = storedSources[statKey];
+    if (source === 'catalog_default') {
+      continue;
+    }
 
-  for (const statKey of Object.keys(baseStats)) {
-    sources[statKey] = 'catalog_default';
+    stats[statKey] = value;
+    if (source !== undefined) {
+      statSources[statKey] = source;
+    }
   }
 
-  return sources;
-}
-
-function toUserCharacterPersistence(stats, statSources) {
-  return {
-    stats,
-    statSources,
-    hp: stats.hp ?? null,
-    atk: stats.atk ?? 0,
-    def: stats.def ?? null,
-    critRate: stats.crit_rate ?? 0,
-    critDamage: stats.crit_damage ?? 0,
-    breakEffect: stats.break_effect ?? null,
-    energyRegenRate: stats.energy_regen_rate ?? null,
-    effectHitRate: stats.effect_hit_rate ?? null,
-    effectRes: stats.effect_res ?? null,
-    elementalDmgBonus: stats.elemental_dmg_bonus ?? null,
-    speed: stats.speed ?? 0,
-  };
+  return { stats, statSources };
 }
 
 function resolveExistingCharacter(record, existingLookup, claimedCharacterIds) {
@@ -756,13 +687,6 @@ async function seedCharacterCatalog() {
       characterIdByName.set(record.name, character.id);
     }
 
-    const importedRecordByCharacterId = new Map(
-      importedCharacters.map((record) => [
-        characterIdByName.get(record.name),
-        record,
-      ]),
-    );
-
     if (staleCharacters.length > 0) {
       await tx.character.deleteMany({
         where: {
@@ -798,41 +722,13 @@ async function seedCharacterCatalog() {
       await tx.characterTraceStat.createMany({ data: traceRows });
     }
 
-    const userCharacters = await tx.userCharacter.findMany();
+    const userCharacters = await tx.userCharacter.findMany({
+      select: { id: true, stats: true, statSources: true },
+    });
     for (const userCharacter of userCharacters) {
-      const characterRecord = importedRecordByCharacterId.get(
-        userCharacter.characterId,
-      );
-
-      if (!characterRecord) {
-        continue;
-      }
-
-      const baseStats = buildDefaultFinalStats(characterRecord);
-      const storedStats = normalizeStatsMap(parseJsonObject(userCharacter.stats));
-      const existingSources = parseJsonObject(userCharacter.statSources);
-      const overrideStats =
-        Object.keys(storedStats).length > 0
-          ? storedStats
-          : buildLegacyOverrideStats(userCharacter);
-      const overrideSource =
-        Object.keys(storedStats).length > 0 ? existingSources : {};
-      const mergedStats = normalizeStatsMap({
-        ...baseStats,
-        ...overrideStats,
-      });
-      const statSources = {
-        ...buildCatalogSourceMap(baseStats),
-        ...(Object.keys(storedStats).length > 0
-          ? overrideSource
-          : Object.fromEntries(
-              Object.keys(overrideStats).map((key) => [key, 'legacy_migrated']),
-            )),
-      };
-
       await tx.userCharacter.update({
         where: { id: userCharacter.id },
-        data: toUserCharacterPersistence(mergedStats, statSources),
+        data: pickStoredUserStats(userCharacter),
       });
     }
 
