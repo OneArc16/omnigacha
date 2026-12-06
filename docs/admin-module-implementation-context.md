@@ -64,6 +64,9 @@ Conclusión: la mayor parte del backend descrito en este documento (secciones 6,
 2. **Backend — pulido menor, aún pendiente**: `StorageService` no es todavía una interfaz explícita y desacoplada (hoy vive embebida en `MediaService` con driver LOCAL); extraerla facilitaría migrar a S3/R2 más adelante.
 3. ~~**Testing e2e** automatizado del flujo admin (Fase 6).~~ ✅ **Completado 2026-10-12.** 48 tests en `apps/api/test/admin-*.e2e-spec.ts` (RBAC, CRUD + upload/archive de usuarios/personajes/conos/relic sets, filtro `?type=`, validaciones de la sección 13). Al escribirlos se detectó y corrigió un bug real de esquema: `RelicSet.name` estaba declarado `@unique` en `schema.prisma` pero la migración que creó la tabla (`20260629190000_admin_media_catalog`) nunca generó ese índice — permitía nombres duplicados de artefactos/ornamentos en producción. Corregido con la migración `20261012040000_add_relic_set_name_unique`. Con esto, las validaciones de la sección 13 quedan **confirmadas por test**, no solo supuestas: email/nombre/slug únicos (409), password mínimo 8 caracteres (400), upload no-imagen rechazado (400), límite de 10MB vía `multer`, y la guardia de "último admin activo" (400).
 4. Mantener este documento actualizado a medida que avance el trabajo, para que no vuelva a quedar desalineado con el código real.
+5. ✅ **Auditoría de seguridad 2026-12-06 (rama `fix/admin-security-hardening`, detalle en `odd/tasks/admin-hardening.md`).**
+   - **Sesión viva:** `JwtStrategy.validate` devolvía el payload sin consultar la BD; un usuario desactivado o un admin degradado conservaba el acceso hasta 7 días (`JWT_EXPIRES_IN`). Ahora cada request lee el usuario: inactivo/borrado → 401, rol actual → un admin degradado recibe 403.
+   - **Uploads:** se validaba solo el MIME del cliente y la extensión salía del nombre del archivo (se podía servir HTML desde `/media`). Ahora el tipo y la extensión se detectan por firma de bytes (PNG, JPEG, GIF, WebP, AVIF); SVG ya no se acepta.
 
 ### Riesgos actuales a corregir antes o junto con el módulo admin
 
@@ -72,6 +75,7 @@ Conclusión: la mayor parte del backend descrito en este documento (secciones 6,
 - El cambio de contraseña no debe depender solo de un email público. — **Mitigado**: requiere JWT + password actual.
 - Los endpoints de escritura del catálogo no deben permanecer públicos. — **Mitigado**: escritura solo vía `/admin/*` con `RolesGuard`.
 - El CRUD de usuarios no debe estar accesible sin autenticación y autorización. — **Mitigado**: `AdminUsersController` protegido con `JwtAuthGuard` + `RolesGuard` + `@Roles(ADMIN)`.
+- Desactivar o degradar un usuario debe surtir efecto de inmediato. — **Mitigado el 2026-12-06** (antes solo parcialmente: el access token seguía valiendo hasta expirar). Cubierto por `apps/api/test/auth-session.e2e-spec.ts`.
 
 ## 4. Objetivo funcional del módulo admin
 
