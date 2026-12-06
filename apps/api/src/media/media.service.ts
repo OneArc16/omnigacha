@@ -2,31 +2,19 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { MediaKind, StorageDriver } from '@prisma/client';
 import { existsSync } from 'fs';
 import { mkdir, unlink, writeFile } from 'fs/promises';
-import { extname, join, normalize } from 'path';
+import { join, normalize } from 'path';
 import { randomUUID } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
+import {
+  DetectedImage,
+  detectImageType,
+  SUPPORTED_IMAGE_MIME_TYPES,
+} from './image-signature';
 
 const MEDIA_ROOT_BY_KIND: Record<MediaKind, string> = {
   [MediaKind.SPLASH_ART]: 'splash-art',
   [MediaKind.CHARACTER_PORTRAIT]: 'portrait',
 };
-const ALLOWED_EXTENSIONS = new Map([
-  ['image/png', '.png'],
-  ['image/jpeg', '.jpg'],
-  ['image/webp', '.webp'],
-  ['image/gif', '.gif'],
-  ['image/avif', '.avif'],
-  ['image/svg+xml', '.svg'],
-]);
-
-function resolveExtension(file: Express.Multer.File) {
-  const fromName = extname(file.originalname).toLowerCase();
-  if (fromName) {
-    return fromName;
-  }
-
-  return ALLOWED_EXTENSIONS.get(file.mimetype) ?? '.png';
-}
 
 @Injectable()
 export class MediaService {
@@ -68,12 +56,11 @@ export class MediaService {
     namespace: 'characters' | 'light-cones' | 'relic-sets',
     slug: string,
   ) {
-    this.assertImage(file);
+    const image = this.detectImage(file);
 
     const root = MEDIA_ROOT_BY_KIND[kind];
-    const extension = resolveExtension(file);
     const storageKey = normalize(
-      `${root}/${namespace}/${slug}-${randomUUID()}${extension}`,
+      `${root}/${namespace}/${slug}-${randomUUID()}${image.extension}`,
     ).replace(/\\/g, '/');
     const uploadRoot = this.getUploadRoot();
     const absolutePath = join(uploadRoot, storageKey);
@@ -89,7 +76,7 @@ export class MediaService {
         storageDriver: StorageDriver.LOCAL,
         storageKey,
         publicUrl: this.buildPublicUrl(storageKey),
-        mimeType: file.mimetype,
+        mimeType: image.mimeType,
         sizeBytes: file.size,
         createdByUserId,
       },
@@ -113,14 +100,20 @@ export class MediaService {
     await this.prisma.mediaAsset.delete({ where: { id: assetId } });
   }
 
-  private assertImage(file: Express.Multer.File) {
+  /** Trusts the file content only: client file names and MIME types can lie. */
+  private detectImage(file: Express.Multer.File): DetectedImage {
     if (!file?.buffer?.length) {
       throw new BadRequestException('Image file is required');
     }
 
-    if (!file.mimetype.startsWith('image/')) {
-      throw new BadRequestException('Only image files are allowed');
+    const image = detectImageType(file.buffer);
+    if (!image) {
+      throw new BadRequestException(
+        `Only these image formats are allowed: ${SUPPORTED_IMAGE_MIME_TYPES.join(', ')}`,
+      );
     }
+
+    return image;
   }
 
   private buildPublicUrl(storageKey: string) {

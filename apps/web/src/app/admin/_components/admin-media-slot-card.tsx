@@ -6,6 +6,10 @@ import { Input } from '../../../components/ui/input';
 import { buildApiAssetUrl } from '../../../lib/api';
 import { Field } from './admin-form-fields';
 
+/** Mirrors the formats the API detects by file signature (SVG is rejected). */
+const ACCEPTED_IMAGE_TYPES =
+  'image/png,image/jpeg,image/webp,image/gif,image/avif';
+
 type MediaSlotCardProps = {
   title: string;
   emptyMessage: string;
@@ -105,12 +109,12 @@ export function MediaSlotCard({
           >
             <Field
               label="Archivo"
-              hint="Imágenes PNG, JPG, WEBP, GIF, AVIF o SVG. Límite de 10 MB."
+              hint="Imágenes PNG, JPG, WEBP, GIF o AVIF. Límite de 10 MB."
             >
               <Input
                 name="file"
                 type="file"
-                accept="image/*"
+                accept={ACCEPTED_IMAGE_TYPES}
                 required
                 className="file:mr-3 file:rounded-lg file:border-0 file:bg-[var(--surface-2)] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[var(--ink-900)]"
               />

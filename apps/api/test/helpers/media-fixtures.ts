@@ -10,3 +10,8 @@ export const ONE_PIXEL_PNG = Buffer.from([
 
 /** Plain text content, used to assert that non-image uploads are rejected. */
 export const NOT_AN_IMAGE = Buffer.from('this is not an image');
+
+/** SVG markup with a script: must be rejected, it would run on the API origin. */
+export const SCRIPTED_SVG = Buffer.from(
+  '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>',
+);

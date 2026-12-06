@@ -6,7 +6,11 @@ import { randomUUID } from 'crypto';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { deleteTestUser, registerAdminAndLogin, TestSession } from './helpers/auth.helper';
-import { NOT_AN_IMAGE, ONE_PIXEL_PNG } from './helpers/media-fixtures';
+import {
+  NOT_AN_IMAGE,
+  ONE_PIXEL_PNG,
+  SCRIPTED_SVG,
+} from './helpers/media-fixtures';
 
 type CharacterRecord = {
   id: number;
@@ -115,6 +119,42 @@ describe('Admin characters CRUD + media (e2e)', () => {
       .set('Authorization', `Bearer ${admin.accessToken}`)
       .attach('file', NOT_AN_IMAGE, 'not-an-image.txt')
       .expect(400);
+  });
+
+  it('rejects non-image content disguised as a PNG (400)', async () => {
+    await request(httpApp())
+      .post(`/admin/characters/${characterId}/splash-art`)
+      .set('Authorization', `Bearer ${admin.accessToken}`)
+      .attach('file', NOT_AN_IMAGE, {
+        filename: 'pixel.png',
+        contentType: 'image/png',
+      })
+      .expect(400);
+  });
+
+  it('rejects SVG uploads, which can carry scripts (400)', async () => {
+    await request(httpApp())
+      .post(`/admin/characters/${characterId}/splash-art`)
+      .set('Authorization', `Bearer ${admin.accessToken}`)
+      .attach('file', SCRIPTED_SVG, {
+        filename: 'art.svg',
+        contentType: 'image/svg+xml',
+      })
+      .expect(400);
+  });
+
+  it('stores the file under the detected type, not the client file name', async () => {
+    const response = await request(httpApp())
+      .post(`/admin/characters/${characterId}/splash-art`)
+      .set('Authorization', `Bearer ${admin.accessToken}`)
+      .attach('file', ONE_PIXEL_PNG, {
+        filename: 'payload.html',
+        contentType: 'text/html',
+      })
+      .expect(201);
+
+    const { splashArtUrl } = response.body as CharacterRecord;
+    expect(splashArtUrl).toMatch(/\.png$/);
   });
 
   it('uploads and removes splash art', async () => {
