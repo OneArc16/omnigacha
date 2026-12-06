@@ -51,8 +51,8 @@ export async function registerAndLogin(
 /**
  * Promotes an existing session's user to ADMIN directly through Prisma
  * (there is no public endpoint to self-register as ADMIN), then logs in
- * again: the JWT bakes in `role` at sign time, so the pre-promotion token
- * would still carry role USER.
+ * again so the returned tokens and login response carry role ADMIN. Access
+ * itself is resolved from the live user row (see JwtStrategy.validate).
  */
 export async function promoteToAdmin(
   httpApp: () => App,
