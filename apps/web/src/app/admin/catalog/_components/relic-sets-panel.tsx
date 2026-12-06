@@ -15,6 +15,10 @@ import {
   SplashBadge,
   StatusField,
 } from '../../_components/admin-catalog-parts';
+import {
+  FORM_SECTION_TITLES,
+  FormSection,
+} from '../../_components/admin-form-section';
 import { EditorPanel } from '../../_components/admin-editor-panel';
 import { ADMIN_EDITOR_GRID_CLASSNAME } from '../../_components/admin-layout';
 import { MediaSlotCard } from '../../_components/admin-media-slot-card';
@@ -77,33 +81,45 @@ function getSearchFields(relicSet: RelicSet) {
 function RelicSetFields({ relicSet }: { relicSet: RelicSet | null }) {
   return (
     <>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <NameField defaultValue={relicSet?.name} />
-        <SlugField defaultValue={relicSet?.slug} />
-        <RarityField defaultValue={relicSet?.rarity} />
-        <GameVersionField defaultValue={relicSet?.gameVersion} />
-        <StatusField defaultValue={relicSet?.status} />
-      </div>
+      <FormSection title={FORM_SECTION_TITLES.base}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <NameField defaultValue={relicSet?.name} />
+          <SlugField defaultValue={relicSet?.slug} />
+        </div>
+      </FormSection>
 
-      <Field label="Bonus de 2 piezas">
-        <Textarea
-          name="twoPieceBonus"
-          defaultValue={relicSet?.twoPieceBonus ?? ''}
-          placeholder="Describe el bonus de dos piezas..."
-          required
-        />
-      </Field>
+      <FormSection title={FORM_SECTION_TITLES.game}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <RarityField defaultValue={relicSet?.rarity} />
+        </div>
 
-      <Field
-        label="Bonus de 4 piezas"
-        hint="En ornamentos puedes dejarlo vacío si no aplica."
-      >
-        <Textarea
-          name="fourPieceBonus"
-          defaultValue={relicSet?.fourPieceBonus ?? ''}
-          placeholder="Describe el bonus de cuatro piezas..."
-        />
-      </Field>
+        <Field label="Bonus de 2 piezas">
+          <Textarea
+            name="twoPieceBonus"
+            defaultValue={relicSet?.twoPieceBonus ?? ''}
+            placeholder="Describe el bonus de dos piezas..."
+            required
+          />
+        </Field>
+
+        <Field
+          label="Bonus de 4 piezas"
+          hint="En ornamentos puedes dejarlo vacío si no aplica."
+        >
+          <Textarea
+            name="fourPieceBonus"
+            defaultValue={relicSet?.fourPieceBonus ?? ''}
+            placeholder="Describe el bonus de cuatro piezas..."
+          />
+        </Field>
+      </FormSection>
+
+      <FormSection title={FORM_SECTION_TITLES.publication}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <GameVersionField defaultValue={relicSet?.gameVersion} />
+          <StatusField defaultValue={relicSet?.status} />
+        </div>
+      </FormSection>
     </>
   );
 }

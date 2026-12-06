@@ -16,6 +16,10 @@ import {
   SplashBadge,
   StatusField,
 } from '../../../_components/admin-catalog-parts';
+import {
+  FORM_SECTION_TITLES,
+  FormSection,
+} from '../../../_components/admin-form-section';
 import { EditorPanel } from '../../../_components/admin-editor-panel';
 import { ADMIN_EDITOR_GRID_CLASSNAME } from '../../../_components/admin-layout';
 import { MediaSlotCard } from '../../../_components/admin-media-slot-card';
@@ -72,47 +76,59 @@ function renderListFootnote(lightCone: LightCone) {
 function LightConeFields({ lightCone }: { lightCone: LightCone | null }) {
   return (
     <>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <NameField defaultValue={lightCone?.name} />
-        <SlugField defaultValue={lightCone?.slug} />
-        <Field label="Camino">
-          <Input
-            name="path"
-            defaultValue={lightCone?.path ?? ''}
-            placeholder="Harmony, Hunt..."
-            required
-          />
-        </Field>
-        <RarityField defaultValue={lightCone?.rarity} />
-        <StatusField defaultValue={lightCone?.status} />
-      </div>
+      <FormSection title={FORM_SECTION_TITLES.base}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <NameField defaultValue={lightCone?.name} />
+          <SlugField defaultValue={lightCone?.slug} />
+        </div>
+      </FormSection>
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        {LIGHT_CONE_BASE_STAT_FIELDS.map(({ name, label }) => (
-          <Field key={name} label={label} hint="Opcional, a nivel máximo.">
+      <FormSection title={FORM_SECTION_TITLES.game}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Camino">
             <Input
-              name={name}
-              type="number"
-              min={1}
-              step={1}
-              defaultValue={lightCone?.[name] ?? ''}
+              name="path"
+              defaultValue={lightCone?.path ?? ''}
+              placeholder="Harmony, Hunt..."
+              required
             />
           </Field>
-        ))}
-      </div>
+          <RarityField defaultValue={lightCone?.rarity} />
+        </div>
 
-      <Field
-        label="Descripción del efecto"
-        hint="Opcional, pero recomendado para completar la ficha del objeto."
-      >
-        <Textarea
-          name="effectDescription"
-          defaultValue={lightCone?.effectDescription ?? ''}
-          placeholder="Describe el efecto principal del cono..."
-        />
-      </Field>
+        <div className="grid gap-4 sm:grid-cols-3">
+          {LIGHT_CONE_BASE_STAT_FIELDS.map(({ name, label }) => (
+            <Field key={name} label={label} hint="Opcional, a nivel máximo.">
+              <Input
+                name={name}
+                type="number"
+                min={1}
+                step={1}
+                defaultValue={lightCone?.[name] ?? ''}
+              />
+            </Field>
+          ))}
+        </div>
 
-      {lightCone ? <LightConeEffectsSummary effects={lightCone.effects} /> : null}
+        <Field
+          label="Descripción del efecto"
+          hint="Opcional, pero recomendado para completar la ficha del objeto."
+        >
+          <Textarea
+            name="effectDescription"
+            defaultValue={lightCone?.effectDescription ?? ''}
+            placeholder="Describe el efecto principal del cono..."
+          />
+        </Field>
+
+        {lightCone ? <LightConeEffectsSummary effects={lightCone.effects} /> : null}
+      </FormSection>
+
+      <FormSection title={FORM_SECTION_TITLES.publication}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <StatusField defaultValue={lightCone?.status} />
+        </div>
+      </FormSection>
     </>
   );
 }

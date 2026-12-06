@@ -14,6 +14,10 @@ import {
   SlugField,
   StatusField,
 } from '../../../_components/admin-catalog-parts';
+import {
+  FORM_SECTION_TITLES,
+  FormSection,
+} from '../../../_components/admin-form-section';
 import { EditorPanel } from '../../../_components/admin-editor-panel';
 import {
   ADMIN_EDITOR_GRID_CLASSNAME,
@@ -53,52 +57,64 @@ function getSearchFields(character: Character) {
 function CharacterFields({ character }: { character: Character | null }) {
   return (
     <>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <NameField defaultValue={character?.name} />
-        <SlugField defaultValue={character?.slug} />
-        <Field label="Elemento">
-          <Input
-            name="element"
-            defaultValue={character?.element ?? ''}
-            placeholder="Fire, Ice, Quantum..."
-            required
-          />
-        </Field>
-        <Field label="Camino">
-          <Input
-            name="path"
-            defaultValue={character?.path ?? ''}
-            placeholder="Destruction, Harmony..."
-            required
-          />
-        </Field>
-        <Field label="Rol">
-          <Input
-            name="role"
-            defaultValue={character?.role ?? ''}
-            placeholder="DPS, support..."
-            required
-          />
-        </Field>
-        <RarityField defaultValue={character?.rarity} />
-        <GameVersionField defaultValue={character?.gameVersion} />
-        <StatusField defaultValue={character?.status} />
-      </div>
+      <FormSection title={FORM_SECTION_TITLES.base}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <NameField defaultValue={character?.name} />
+          <SlugField defaultValue={character?.slug} />
+        </div>
+      </FormSection>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {BASE_STAT_FIELDS.map(({ name, label, required, integer }) => (
-          <Field key={name} label={label}>
+      <FormSection title={FORM_SECTION_TITLES.game}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Elemento">
             <Input
-              name={name}
-              type="number"
-              min={0}
-              step={integer ? 1 : '0.01'}
-              defaultValue={character?.[name] ?? 0}
-              required={required}
+              name="element"
+              defaultValue={character?.element ?? ''}
+              placeholder="Fire, Ice, Quantum..."
+              required
             />
           </Field>
-        ))}
-      </div>
+          <Field label="Camino">
+            <Input
+              name="path"
+              defaultValue={character?.path ?? ''}
+              placeholder="Destruction, Harmony..."
+              required
+            />
+          </Field>
+          <Field label="Rol">
+            <Input
+              name="role"
+              defaultValue={character?.role ?? ''}
+              placeholder="DPS, support..."
+              required
+            />
+          </Field>
+          <RarityField defaultValue={character?.rarity} />
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {BASE_STAT_FIELDS.map(({ name, label, required, integer }) => (
+            <Field key={name} label={label}>
+              <Input
+                name={name}
+                type="number"
+                min={0}
+                step={integer ? 1 : '0.01'}
+                defaultValue={character?.[name] ?? 0}
+                required={required}
+              />
+            </Field>
+          ))}
+        </div>
+      </FormSection>
+
+      <FormSection title={FORM_SECTION_TITLES.publication}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <GameVersionField defaultValue={character?.gameVersion} />
+          <StatusField defaultValue={character?.status} />
+        </div>
+      </FormSection>
     </>
   );
 }

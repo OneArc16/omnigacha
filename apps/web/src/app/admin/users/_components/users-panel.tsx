@@ -16,6 +16,7 @@ import {
   apiRequest,
 } from '../../../../lib/api';
 import { EditorPanel } from '../../_components/admin-editor-panel';
+import { FormSection } from '../../_components/admin-form-section';
 import { ADMIN_EDITOR_GRID_CLASSNAME } from '../../_components/admin-layout';
 import { AdminPage } from '../../_components/admin-page';
 import { ResourceListPanel } from '../../_components/admin-resource-list';
@@ -145,55 +146,62 @@ function UserListItem({ user }: { user: AdminUserRecord }) {
 function UserFields({ user }: { user: AdminUserRecord | null }) {
   return (
     <>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Nombre">
-          <Input
-            name="name"
-            defaultValue={user?.name ?? ''}
-            placeholder="Nombre visible"
-            required
-          />
-        </Field>
-        <Field label="Correo">
-          <Input
-            name="email"
-            type="email"
-            defaultValue={user?.email ?? ''}
-            placeholder="usuario@correo.com"
-            required
-          />
-        </Field>
-        <Field
-          label="Contraseña"
-          hint="Obligatoria al crear. En edición puedes dejarla vacía."
-        >
-          <PasswordInput name="password" placeholder="Nueva contraseña" />
-        </Field>
-        <Field label="Rol">
-          <Select name="role" defaultValue={user?.role ?? 'USER'}>
-            {ROLES.map((role) => (
-              <option key={role} value={role}>
-                {role}
-              </option>
-            ))}
-          </Select>
-        </Field>
-      </div>
+      <FormSection title="Cuenta">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Nombre">
+            <Input
+              name="name"
+              defaultValue={user?.name ?? ''}
+              placeholder="Nombre visible"
+              required
+            />
+          </Field>
+          <Field label="Correo">
+            <Input
+              name="email"
+              type="email"
+              defaultValue={user?.email ?? ''}
+              placeholder="usuario@correo.com"
+              required
+            />
+          </Field>
+          <Field
+            label="Contraseña"
+            hint="Obligatoria al crear. En edición puedes dejarla vacía."
+          >
+            <PasswordInput name="password" placeholder="Nueva contraseña" />
+          </Field>
+        </div>
+      </FormSection>
 
-      <Inset className="grid gap-4 p-3 sm:grid-cols-2">
-        <CheckboxField
-          name="isActive"
-          label="Cuenta activa"
-          hint="Desactivar corta el acceso de inmediato, también en sesiones abiertas."
-          defaultChecked={user?.isActive ?? true}
-        />
-        <CheckboxField
-          name="mustChangePassword"
-          label="Forzar cambio de clave"
-          hint="Recomendado para altas creadas por administración."
-          defaultChecked={user?.mustChangePassword ?? true}
-        />
-      </Inset>
+      <FormSection title="Acceso">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Rol">
+            <Select name="role" defaultValue={user?.role ?? 'USER'}>
+              {ROLES.map((role) => (
+                <option key={role} value={role}>
+                  {role}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        </div>
+
+        <Inset className="grid gap-4 p-3 sm:grid-cols-2">
+          <CheckboxField
+            name="isActive"
+            label="Cuenta activa"
+            hint="Desactivar corta el acceso de inmediato, también en sesiones abiertas."
+            defaultChecked={user?.isActive ?? true}
+          />
+          <CheckboxField
+            name="mustChangePassword"
+            label="Forzar cambio de clave"
+            hint="Recomendado para altas creadas por administración."
+            defaultChecked={user?.mustChangePassword ?? true}
+          />
+        </Inset>
+      </FormSection>
     </>
   );
 }
