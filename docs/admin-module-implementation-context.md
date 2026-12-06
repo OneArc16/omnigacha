@@ -64,6 +64,11 @@ Conclusión: la mayor parte del backend descrito en este documento (secciones 6,
 2. **Backend — pulido menor, aún pendiente**: `StorageService` no es todavía una interfaz explícita y desacoplada (hoy vive embebida en `MediaService` con driver LOCAL); extraerla facilitaría migrar a S3/R2 más adelante.
 3. ~~**Testing e2e** automatizado del flujo admin (Fase 6).~~ ✅ **Completado 2026-10-12.** 48 tests en `apps/api/test/admin-*.e2e-spec.ts` (RBAC, CRUD + upload/archive de usuarios/personajes/conos/relic sets, filtro `?type=`, validaciones de la sección 13). Al escribirlos se detectó y corrigió un bug real de esquema: `RelicSet.name` estaba declarado `@unique` en `schema.prisma` pero la migración que creó la tabla (`20260629190000_admin_media_catalog`) nunca generó ese índice — permitía nombres duplicados de artefactos/ornamentos en producción. Corregido con la migración `20261012040000_add_relic_set_name_unique`. Con esto, las validaciones de la sección 13 quedan **confirmadas por test**, no solo supuestas: email/nombre/slug únicos (409), password mínimo 8 caracteres (400), upload no-imagen rechazado (400), límite de 10MB vía `multer`, y la guardia de "último admin activo" (400).
 4. Mantener este documento actualizado a medida que avance el trabajo, para que no vuelva a quedar desalineado con el código real.
+6. ✅ **Gaps de backoffice cerrados 2026-12-06 (rama `feat/admin-backoffice-gaps`, detalle en `odd/tasks/admin-hardening.md`).** Los de seguridad de la misma auditoría van en `fix/admin-security-hardening`.
+   - **Usuarios:** filtros `role` e `isActive` en `GET /admin/users` y en `/admin/users`.
+   - **Dashboard:** "últimos cambios" vía `GET /admin/dashboard/recent-changes`.
+   - **Formularios:** bloques rotulados (datos base, propiedades de juego, publicación; media vive en su tarjeta propia).
+   - Sigue diferido: `StorageService` como interfaz, hasta que exista un segundo driver.
 
 ### Riesgos actuales a corregir antes o junto con el módulo admin
 
@@ -336,6 +341,12 @@ apps/api/src/
 - `PATCH /admin/relic-sets/:id`
 - `POST /admin/relic-sets/:id/splash-art`
 - `DELETE /admin/relic-sets/:id/splash-art`
+
+### Admin dashboard
+
+- `GET /admin/dashboard/summary`
+- `GET /admin/dashboard/recent-changes` (10 más recientes entre usuarios, personajes, conos y relic sets)
+- `GET /admin/users` acepta además `?role=USER|ADMIN` y `?isActive=true|false`.
 
 ### Catálogo público o de consumo interno actual
 
