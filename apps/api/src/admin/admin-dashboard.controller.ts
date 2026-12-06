@@ -15,4 +15,9 @@ export class AdminDashboardController {
   getSummary() {
     return this.adminDashboardService.getSummary();
   }
+
+  @Get('recent-changes')
+  getRecentChanges() {
+    return this.adminDashboardService.getRecentChanges();
+  }
 }

@@ -13,6 +13,7 @@ import {
 
 const PROTECTED_GET_ROUTES = [
   '/admin/dashboard/summary',
+  '/admin/dashboard/recent-changes',
   '/admin/users',
   '/admin/characters',
   '/admin/light-cones',

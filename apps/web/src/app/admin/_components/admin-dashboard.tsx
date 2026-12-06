@@ -3,17 +3,27 @@
 import { useEffect, useState } from 'react';
 import { WORKSPACE_OVERVIEW_GRID_CLASSNAME } from '../../../components/layout/page-shell';
 import { Alert } from '../../../components/ui/alert';
-import { Tag } from '../../../components/ui/badge';
+import { Badge, Tag } from '../../../components/ui/badge';
 import { ButtonLink } from '../../../components/ui/button-link';
 import { HeroStat } from '../../../components/ui/hero-stat';
-import { Eyebrow, Inset } from '../../../components/ui/inset';
+import { EmptyState, Eyebrow, Inset } from '../../../components/ui/inset';
 import { Note } from '../../../components/ui/note';
+import { Skeleton } from '../../../components/ui/skeleton';
 import { StatTile } from '../../../components/ui/stat-tile';
 import { WindowPanel } from '../../../components/ui/window-panel';
-import { AdminDashboardSummaryResponse, apiRequest } from '../../../lib/api';
+import {
+  AdminDashboardSummaryResponse,
+  AdminRecentChange,
+  apiRequest,
+} from '../../../lib/api';
 import { resolveErrorMessage } from '../../../lib/errors';
 import { AdminPage } from './admin-page';
-import { ADMIN_CATALOG_SECTIONS, ADMIN_USERS_SECTION } from './admin-sections';
+import {
+  ADMIN_CATALOG_SECTIONS,
+  ADMIN_USERS_SECTION,
+  RECENT_CHANGE_SECTIONS,
+} from './admin-sections';
+import { formatDateTime } from './admin-utils';
 
 type Summary = AdminDashboardSummaryResponse;
 
@@ -155,6 +165,83 @@ function BackofficeBoard({ summary }: { summary: Summary | null }) {
   );
 }
 
+/** Últimos cambios del backoffice; un fallo aquí no bloquea el resumen. */
+function useRecentChanges(accessToken: string) {
+  const [changes, setChanges] = useState<AdminRecentChange[] | null>(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+
+    apiRequest<AdminRecentChange[]>('/admin/dashboard/recent-changes', {
+      token: accessToken,
+    })
+      .then((response) => {
+        if (active) setChanges(response);
+      })
+      .catch((err: unknown) => {
+        if (active) {
+          setError(resolveErrorMessage(err, 'No fue posible cargar los últimos cambios.'));
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [accessToken]);
+
+  return { changes, error };
+}
+
+function RecentChangeRow({ change }: { change: AdminRecentChange }) {
+  const section = RECENT_CHANGE_SECTIONS[change.kind];
+
+  return (
+    <Inset className="flex items-center justify-between gap-3 py-3">
+      <div className="min-w-0">
+        <div className="flex items-center gap-2">
+          <Badge variant="neutral">{section.label}</Badge>
+          <span className="truncate text-sm font-semibold text-ink">{change.name}</span>
+        </div>
+        <p className="mt-1 text-xs text-muted">
+          Actualizado {formatDateTime(change.updatedAt)}
+        </p>
+      </div>
+      <ButtonLink href={section.href} variant="ghost" size="sm">
+        Abrir
+      </ButtonLink>
+    </Inset>
+  );
+}
+
+function RecentChangesPanel({ accessToken }: { accessToken: string }) {
+  const { changes, error } = useRecentChanges(accessToken);
+
+  return (
+    <WindowPanel
+      title="Últimos cambios"
+      subtitle="Usuarios y catálogo editados más recientemente."
+    >
+      {error ? (
+        <Alert tone="error">{error}</Alert>
+      ) : changes === null ? (
+        <div className="space-y-2">
+          <Skeleton className="h-14 w-full" />
+          <Skeleton className="h-14 w-full" />
+        </div>
+      ) : changes.length === 0 ? (
+        <EmptyState>Todavía no hay cambios registrados.</EmptyState>
+      ) : (
+        <div className="space-y-2">
+          {changes.map((change) => (
+            <RecentChangeRow key={`${change.kind}-${change.id}`} change={change} />
+          ))}
+        </div>
+      )}
+    </WindowPanel>
+  );
+}
+
 function AdminOverview({ accessToken }: { accessToken: string }) {
   const [summary, setSummary] = useState<Summary | null>(null);
   const [error, setError] = useState('');
@@ -184,6 +271,9 @@ function AdminOverview({ accessToken }: { accessToken: string }) {
         <EditorialStatus summary={summary} />
         <BackofficeBoard summary={summary} />
       </section>
+      <div className="mt-5">
+        <RecentChangesPanel accessToken={accessToken} />
+      </div>
     </>
   );
 }

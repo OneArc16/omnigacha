@@ -421,6 +421,20 @@ export type AdminDashboardSummaryResponse = {
   totalMediaAssets: number;
 };
 
+export type AdminRecentChangeKind =
+  | "USER"
+  | "CHARACTER"
+  | "LIGHT_CONE"
+  | "ARTIFACT"
+  | "ORNAMENT";
+
+export type AdminRecentChange = {
+  kind: AdminRecentChangeKind;
+  id: number;
+  name: string;
+  updatedAt: string;
+};
+
 export type AdminUserRecord = {
   id: number;
   name: string;

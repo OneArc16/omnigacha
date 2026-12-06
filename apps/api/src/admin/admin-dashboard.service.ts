@@ -1,6 +1,29 @@
 import { Injectable } from '@nestjs/common';
-import { CatalogStatus, UserRole } from '@prisma/client';
+import { CatalogStatus, RelicSetType, UserRole } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import {
+  mergeRecentChanges,
+  RecentChange,
+  RecentChangeKind,
+} from './recent-changes';
+
+const RECENT_CHANGES_LIMIT = 10;
+
+const LATEST_FIRST = {
+  select: { id: true, name: true, updatedAt: true },
+  orderBy: { updatedAt: 'desc' },
+  take: RECENT_CHANGES_LIMIT,
+} as const;
+
+const RELIC_KIND: Record<RelicSetType, RecentChangeKind> = {
+  [RelicSetType.ARTIFACT]: 'ARTIFACT',
+  [RelicSetType.ORNAMENT]: 'ORNAMENT',
+};
+
+type ChangedRow = Omit<RecentChange, 'kind'>;
+
+const asChanges = (kind: RecentChangeKind, rows: ChangedRow[]) =>
+  rows.map((row): RecentChange => ({ kind, ...row }));
 
 @Injectable()
 export class AdminDashboardService {
@@ -48,5 +71,32 @@ export class AdminDashboardService {
       draftRelicSets,
       totalMediaAssets,
     };
+  }
+
+  /** Latest updated users and catalog entries, newest first. */
+  async getRecentChanges(): Promise<RecentChange[]> {
+    const [users, characters, lightCones, relicSets] =
+      await this.prisma.$transaction([
+        this.prisma.user.findMany(LATEST_FIRST),
+        this.prisma.character.findMany(LATEST_FIRST),
+        this.prisma.lightCone.findMany(LATEST_FIRST),
+        this.prisma.relicSet.findMany({
+          ...LATEST_FIRST,
+          select: { ...LATEST_FIRST.select, type: true },
+        }),
+      ]);
+
+    return mergeRecentChanges(
+      [
+        asChanges('USER', users),
+        asChanges('CHARACTER', characters),
+        asChanges('LIGHT_CONE', lightCones),
+        relicSets.map(({ type, ...row }) => ({
+          kind: RELIC_KIND[type],
+          ...row,
+        })),
+      ],
+      RECENT_CHANGES_LIMIT,
+    );
   }
 }
