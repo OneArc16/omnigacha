@@ -17,6 +17,8 @@ type ResourceListPanelProps<T extends { id: number; name: string }> = {
   renderItem: (item: T) => ReactNode;
   /** Aviso opcional sobre la lista (p. ej. riesgos operativos). */
   notice?: ReactNode;
+  /** Filtros del servidor, mostrados junto a la búsqueda local. */
+  filters?: ReactNode;
 };
 
 const ITEM_CLASSNAME =
@@ -31,6 +33,7 @@ export function ResourceListPanel<T extends { id: number; name: string }>({
   emptyText,
   renderItem,
   notice,
+  filters,
 }: ResourceListPanelProps<T>) {
   const { visibleItems, selectedId } = resource;
 
@@ -62,6 +65,7 @@ export function ResourceListPanel<T extends { id: number; name: string }>({
           onChange={(event) => resource.setSearch(event.target.value)}
           placeholder={searchPlaceholder}
         />
+        {filters}
 
         {resource.isLoading ? (
           <div className="space-y-2">

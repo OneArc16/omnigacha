@@ -13,7 +13,7 @@ import { UserRole } from '@prisma/client';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
-import { CursorPaginationQueryDto } from '../common/dto/cursor-pagination-query.dto';
+import { ListUsersQueryDto } from '../users/dto/list-users-query.dto';
 import { UsersService } from '../users/users.service';
 import { CreateUserDto } from '../users/dto/create-user.dto';
 import { UpdateUserDto } from '../users/dto/update-user.dto';
@@ -32,7 +32,7 @@ export class AdminUsersController {
   }
 
   @Get()
-  findAll(@Query() query: CursorPaginationQueryDto) {
+  findAll(@Query() query: ListUsersQueryDto) {
     return this.usersService.findAll(query);
   }
 

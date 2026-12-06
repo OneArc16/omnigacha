@@ -24,6 +24,15 @@ import {
   AdminResourceLabels,
   useAdminResource,
 } from '../../_components/use-admin-resource';
+import {
+  buildUserFilterQuery,
+  DEFAULT_USER_FILTERS,
+  ROLE_FILTER_OPTIONS,
+  STATUS_FILTER_OPTIONS,
+  UserFilters,
+  UserRoleFilter,
+  UserStatusFilter,
+} from './user-filters';
 import { buildUserPayload } from './user-payload';
 
 const LABELS: AdminResourceLabels = {
@@ -37,7 +46,7 @@ const LABELS: AdminResourceLabels = {
 const ROLES: AdminUserRecord['role'][] = ['USER', 'ADMIN'];
 
 const GOOD_PRACTICES = [
-  'Un usuario desactivado no puede iniciar sesión ni renovar su token.',
+  'Desactivar a un usuario cierra su acceso al instante, incluida la sesión abierta.',
   'Evita dejar cero admins activos en producción.',
   'Con el cambio de clave forzado, el login obliga a actualizarla.',
 ];
@@ -66,6 +75,45 @@ function useActiveAdminCount(accessToken: string) {
   }, [refresh]);
 
   return { count, refresh };
+}
+
+function UserFiltersBar({
+  filters,
+  onChange,
+}: {
+  filters: UserFilters;
+  onChange: (filters: UserFilters) => void;
+}) {
+  return (
+    <div className="grid gap-2 sm:grid-cols-2">
+      <Select
+        aria-label="Filtrar por rol"
+        value={filters.role}
+        onChange={(event) =>
+          onChange({ ...filters, role: event.target.value as UserRoleFilter })
+        }
+      >
+        {ROLE_FILTER_OPTIONS.map(({ value, label }) => (
+          <option key={value} value={value}>
+            {label}
+          </option>
+        ))}
+      </Select>
+      <Select
+        aria-label="Filtrar por estado"
+        value={filters.status}
+        onChange={(event) =>
+          onChange({ ...filters, status: event.target.value as UserStatusFilter })
+        }
+      >
+        {STATUS_FILTER_OPTIONS.map(({ value, label }) => (
+          <option key={value} value={value}>
+            {label}
+          </option>
+        ))}
+      </Select>
+    </div>
+  );
 }
 
 function UserListItem({ user }: { user: AdminUserRecord }) {
@@ -136,7 +184,7 @@ function UserFields({ user }: { user: AdminUserRecord | null }) {
         <CheckboxField
           name="isActive"
           label="Cuenta activa"
-          hint="Desactivar corta el acceso al login y al refresh."
+          hint="Desactivar corta el acceso de inmediato, también en sesiones abiertas."
           defaultChecked={user?.isActive ?? true}
         />
         <CheckboxField
@@ -151,9 +199,11 @@ function UserFields({ user }: { user: AdminUserRecord | null }) {
 }
 
 function UsersWorkspace({ accessToken }: { accessToken: string }) {
+  const [filters, setFilters] = useState<UserFilters>(DEFAULT_USER_FILTERS);
   const resource = useAdminResource<AdminUserRecord>({
     accessToken,
     path: '/admin/users',
+    query: buildUserFilterQuery(filters),
     searchFields: getSearchFields,
     labels: LABELS,
   });
@@ -174,6 +224,7 @@ function UsersWorkspace({ accessToken }: { accessToken: string }) {
         searchPlaceholder="Buscar por nombre, correo o rol"
         emptyText="No hay usuarios que coincidan con tu búsqueda."
         renderItem={(user) => <UserListItem user={user} />}
+        filters={<UserFiltersBar filters={filters} onChange={setFilters} />}
         notice={
           activeAdmins.count !== null && activeAdmins.count <= 1 ? (
             <Note tone="warning">

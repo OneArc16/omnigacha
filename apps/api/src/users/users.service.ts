@@ -6,10 +6,10 @@ import {
 import { UserRole } from '@prisma/client';
 import { hash } from 'bcryptjs';
 import { paginateByCursor } from '../common/cursor-pagination';
-import { CursorPaginationQueryDto } from '../common/dto/cursor-pagination-query.dto';
 import { handlePrismaError } from '../common/prisma-errors';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateUserDto } from './dto/create-user.dto';
+import { ListUsersQueryDto } from './dto/list-users-query.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 
 const USER_SUMMARY_SELECT = {
@@ -45,10 +45,16 @@ export class UsersService {
     }
   }
 
-  async findAll(query: CursorPaginationQueryDto) {
+  async findAll(query: ListUsersQueryDto) {
     const limit = query.limit ?? 20;
     const rows = await this.prisma.user.findMany({
-      where: query.cursor ? { id: { gt: query.cursor } } : undefined,
+      where: {
+        ...(query.cursor ? { id: { gt: query.cursor } } : {}),
+        ...(query.role ? { role: query.role } : {}),
+        ...(typeof query.isActive === 'boolean'
+          ? { isActive: query.isActive }
+          : {}),
+      },
       select: USER_SUMMARY_SELECT,
       orderBy: { id: 'asc' },
       take: limit + 1,

@@ -137,6 +137,100 @@ describe('Admin users CRUD (e2e)', () => {
       .expect(400);
   });
 
+  describe('list filters', () => {
+    const filterUserIds: number[] = [];
+    let inactiveUser: AdminUserRecord;
+    let inactiveAdmin: AdminUserRecord;
+
+    const createUser = async (role: 'USER' | 'ADMIN', isActive: boolean) => {
+      const response = await request(httpApp())
+        .post('/admin/users')
+        .set('Authorization', `Bearer ${admin.accessToken}`)
+        .send({
+          name: `Filter ${role} ${isActive ? 'active' : 'inactive'}`,
+          email: `filter-${role.toLowerCase()}_${randomUUID().slice(0, 8)}@omnigacha.dev`,
+          password: 'FilterPass_1234',
+          role,
+          isActive,
+        })
+        .expect(201);
+
+      const user = response.body as AdminUserRecord;
+      filterUserIds.push(user.id);
+      return user;
+    };
+
+    /** Follows the cursor so assertions cover every matching user. */
+    const listAll = async (query: string) => {
+      const users: AdminUserRecord[] = [];
+      let cursor: number | null = null;
+
+      do {
+        const cursorParam: string = cursor ? `&cursor=${cursor}` : '';
+        const response = await request(httpApp())
+          .get(`/admin/users?${query}&limit=100${cursorParam}`)
+          .set('Authorization', `Bearer ${admin.accessToken}`)
+          .expect(200);
+
+        const page = response.body as CursorPage<AdminUserRecord>;
+        users.push(...page.items);
+        cursor = page.nextCursor;
+      } while (cursor);
+
+      return users;
+    };
+
+    beforeAll(async () => {
+      inactiveUser = await createUser('USER', false);
+      inactiveAdmin = await createUser('ADMIN', false);
+    });
+
+    afterAll(async () => {
+      for (const userId of filterUserIds) {
+        await deleteTestUser(prisma, userId);
+      }
+    });
+
+    it('filters by role', async () => {
+      const admins = await listAll('role=ADMIN');
+
+      expect(admins.every((user) => user.role === 'ADMIN')).toBe(true);
+      expect(admins.map((user) => user.id)).toEqual(
+        expect.arrayContaining([admin.userId, inactiveAdmin.id]),
+      );
+      expect(admins.some((user) => user.id === inactiveUser.id)).toBe(false);
+    });
+
+    it('filters by active status', async () => {
+      const inactive = await listAll('isActive=false');
+
+      expect(inactive.every((user) => !user.isActive)).toBe(true);
+      expect(inactive.map((user) => user.id)).toEqual(
+        expect.arrayContaining([inactiveUser.id, inactiveAdmin.id]),
+      );
+      expect(inactive.some((user) => user.id === admin.userId)).toBe(false);
+    });
+
+    it('combines role and status filters', async () => {
+      const inactiveAdmins = await listAll('role=ADMIN&isActive=false');
+
+      expect(
+        inactiveAdmins.every((user) => user.role === 'ADMIN' && !user.isActive),
+      ).toBe(true);
+      expect(inactiveAdmins.map((user) => user.id)).toContain(inactiveAdmin.id);
+    });
+
+    it.each(['role=ROOT', 'isActive=maybe'])(
+      'rejects an invalid filter value: %s (400)',
+      async (query) => {
+        await request(httpApp())
+          .get(`/admin/users?${query}`)
+          .set('Authorization', `Bearer ${admin.accessToken}`)
+          .expect(400);
+      },
+    );
+  });
+
   describe('last active admin guard', () => {
     let otherActiveAdminIds: number[] = [];
 
